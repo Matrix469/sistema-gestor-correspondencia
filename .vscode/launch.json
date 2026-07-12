@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-GestorCorrespondenciaApplication<gestor_correspondencia>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "gestor.gestor_correspondencia.GestorCorrespondenciaApplication",
+            "projectName": "gestor_correspondencia",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
