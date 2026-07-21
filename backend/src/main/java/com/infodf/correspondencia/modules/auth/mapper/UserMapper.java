@@ -1,5 +1,6 @@
 package com.infodf.correspondencia.modules.auth.mapper;
 
+import com.infodf.correspondencia.modules.auth.dto.response.RolResponse;
 import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.model.User;
 
@@ -12,10 +13,13 @@ public class UserMapper {
         if (user == null) {
             return null;
         }
-        List<String> roles = user.getRoles() == null
+        List<RolResponse> roles = user.getRoles() == null
                 ? Collections.emptyList()
                 : user.getRoles().stream()
-                        .map(r -> r.getName().name())   // R1..R5
+                        .map(r -> RolResponse.builder()
+                                .codigo(r.getName().name())
+                                .descripcion(r.getName().getDescripcion())
+                                .build())
                         .toList();
 
         return UserResponse.builder()

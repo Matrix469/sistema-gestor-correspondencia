@@ -18,5 +18,5 @@ public class UserResponse {
     private String lastName;
     private String nombreCompleto;   // derivado: firstName + " " + lastName
     private String status;           // ACTIVE | BLOCKED | INACTIVE
-    private List<String> roles;      // ej. ["R1", "R4"]
+    private List<RolResponse> roles; // roles como objeto (no se filtra el enum interno)
 }

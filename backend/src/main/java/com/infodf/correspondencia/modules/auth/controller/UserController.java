@@ -1,10 +1,16 @@
 package com.infodf.correspondencia.modules.auth.controller;
 
+import com.infodf.correspondencia.modules.auth.dto.request.RegistroUsuarioRequest;
 import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,12 +27,21 @@ public class UserController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('R1')")
     public ResponseEntity<List<UserResponse>> listar() {
         return ResponseEntity.ok(userService.listar());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('R1')")
     public ResponseEntity<UserResponse> obtenerPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.obtenerPorId(id));
+    }
+
+    /** HU01 — Alta de usuario (solo Administrador R1). */
+    @PostMapping
+    @PreAuthorize("hasRole('R1')")
+    public ResponseEntity<UserResponse> crear(@Valid @RequestBody RegistroUsuarioRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.crear(request));
     }
 }
