@@ -1,9 +1,12 @@
 package com.infodf.correspondencia.modules.catalogo.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,7 +25,17 @@ public class Area {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String clave;
+    @Column(name = "code", nullable = false, length = 20, unique = true)
+    private String codigo;
+
+    @Column(name = "name", nullable = false, length = 100)
     private String nombre;
-    private boolean activa;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_area_id")
+    private Area areaPadre;
+
+    @Column(name = "active")
+    @Builder.Default
+    private boolean activa = true;
 }

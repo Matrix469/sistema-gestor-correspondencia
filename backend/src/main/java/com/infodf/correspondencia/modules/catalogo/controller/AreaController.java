@@ -1,11 +1,18 @@
 package com.infodf.correspondencia.modules.catalogo.controller;
 
-import com.infodf.correspondencia.modules.catalogo.model.Area;
-import com.infodf.correspondencia.modules.catalogo.repository.AreaRepository;
-import com.infodf.correspondencia.shared.exception.ResourceNotFoundException;
+import com.infodf.correspondencia.modules.catalogo.dto.request.AreaRequest;
+import com.infodf.correspondencia.modules.catalogo.dto.response.AreaResponse;
+import com.infodf.correspondencia.modules.catalogo.service.AreaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,21 +22,39 @@ import java.util.List;
 @RequestMapping("/api/catalogo/areas")
 public class AreaController {
 
-    // TODO: extraer a AreaService + AreaRequest/AreaResponse para mantener el patrón por capas.
-    private final AreaRepository areaRepository;
+    private final AreaService areaService;
 
-    public AreaController(AreaRepository areaRepository) {
-        this.areaRepository = areaRepository;
+    public AreaController(AreaService areaService) {
+        this.areaService = areaService;
     }
 
     @GetMapping
-    public ResponseEntity<List<Area>> listar() {
-        return ResponseEntity.ok(areaRepository.findAll());
+    public ResponseEntity<List<AreaResponse>> listar() {
+        return ResponseEntity.ok(areaService.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Area> obtenerPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(areaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Area", id)));
+    public ResponseEntity<AreaResponse> obtenerPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(areaService.obtenerPorId(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('R2')")
+    public ResponseEntity<AreaResponse> crear(@Valid @RequestBody AreaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(areaService.crear(request));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('R2')")
+    public ResponseEntity<AreaResponse> actualizar(@PathVariable Long id,
+                                                   @Valid @RequestBody AreaRequest request) {
+        return ResponseEntity.ok(areaService.actualizar(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('R2')")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        areaService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,5 +1,6 @@
 package com.infodf.correspondencia.modules.catalogo.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,10 +25,20 @@ public class Subserie {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "code", nullable = false, length = 20, unique = true)
     private String codigo;
+
+    @Column(name = "name", nullable = false, length = 100)
     private String nombre;
 
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String descripcion;
+
     @ManyToOne
-    @JoinColumn(name = "serie_id")
+    @JoinColumn(name = "series_id")
     private Serie serie;
+
+    @Column(name = "active")
+    @Builder.Default
+    private boolean activa = true;
 }

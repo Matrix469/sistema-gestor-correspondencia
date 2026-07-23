@@ -1,10 +1,14 @@
 package com.infodf.correspondencia.modules.catalogo.controller;
 
 import com.infodf.correspondencia.modules.catalogo.dto.request.SerieRequest;
+import com.infodf.correspondencia.modules.catalogo.dto.request.SubserieRequest;
 import com.infodf.correspondencia.modules.catalogo.dto.response.SerieResponse;
+import com.infodf.correspondencia.modules.catalogo.dto.response.SubserieResponse;
 import com.infodf.correspondencia.modules.catalogo.service.SerieService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +30,7 @@ public class SerieController {
         this.serieService = serieService;
     }
 
+    // Lectura: cualquier autenticado (R2/R4/R5 la necesitan para registrar correspondencia).
     @GetMapping
     public ResponseEntity<List<SerieResponse>> listar() {
         return ResponseEntity.ok(serieService.listar());
@@ -36,20 +41,38 @@ public class SerieController {
         return ResponseEntity.ok(serieService.obtenerPorId(id));
     }
 
+    // Escritura: solo Coordinador de Archivos (R2) - HU07.
     @PostMapping
+    @PreAuthorize("hasRole('R2')")
     public ResponseEntity<SerieResponse> crear(@Valid @RequestBody SerieRequest request) {
-        return ResponseEntity.ok(serieService.crear(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(serieService.crear(request));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('R2')")
     public ResponseEntity<SerieResponse> actualizar(@PathVariable Long id,
                                                     @Valid @RequestBody SerieRequest request) {
         return ResponseEntity.ok(serieService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('R2')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         serieService.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // --- Subseries ---
+
+    @GetMapping("/{serieId}/subseries")
+    public ResponseEntity<List<SubserieResponse>> listarSubseries(@PathVariable Long serieId) {
+        return ResponseEntity.ok(serieService.listarSubseries(serieId));
+    }
+
+    @PostMapping("/{serieId}/subseries")
+    @PreAuthorize("hasRole('R2')")
+    public ResponseEntity<SubserieResponse> crearSubserie(@PathVariable Long serieId,
+                                                          @Valid @RequestBody SubserieRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(serieService.crearSubserie(serieId, request));
     }
 }
