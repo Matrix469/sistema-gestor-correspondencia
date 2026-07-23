@@ -29,6 +29,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/auth/login",
+            "/api/auth/logout",
             // Reservados para HU03 (recuperación de contraseña):
             // "/api/auth/recuperar-password", "/api/auth/restablecer-password",
             "/v3/api-docs/**",
@@ -59,7 +60,7 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             // Orden: RateLimit (rechaza picos) -> JWT (autentica) -> resto de la cadena
-            .addFilterBefore(rateLimitFilter, JwtAuthenticationFilter.class)
+            .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
