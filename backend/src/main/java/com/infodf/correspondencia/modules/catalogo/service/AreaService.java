@@ -9,12 +9,12 @@ public interface AreaService {
 
     List<AreaResponse> listar();
 
-    AreaResponse obtenerPorId(Long id);
+    AreaResponse obtenerPorId(Integer id);
 
     AreaResponse crear(AreaRequest request);
 
-    AreaResponse actualizar(Long id, AreaRequest request);
+    AreaResponse actualizar(Integer id, AreaRequest request);
 
     /** Soft-delete: marca el área como inactiva (active=false). */
-    void eliminar(Long id);
+    void eliminar(Integer id);
 }

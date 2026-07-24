@@ -20,7 +20,7 @@ public class RegistroEntradaRequest {
     private String remitenteEmail;
 
     @NotNull(message = "El área destinataria es obligatoria")
-    private Long areaDestinatariaId;
+    private Integer areaDestinatariaId;
 
     @NotBlank(message = "El asunto es obligatorio")
     private String asunto;

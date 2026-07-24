@@ -1,7 +1,9 @@
 package com.infodf.correspondencia.modules.correspondencia.acuse.controller;
 
+import com.infodf.correspondencia.modules.correspondencia.acuse.dto.request.EntregaAcuseAreaRequest;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.request.RecibirAcuseRequest;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.AcuseStatusResponse;
+import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.EntregaAcuseAreaResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.service.AcuseService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +34,14 @@ public class AcuseController {
     @PreAuthorize("hasRole('R4')")
     public ResponseEntity<AcuseStatusResponse> recibir(@Valid @RequestBody RecibirAcuseRequest request) {
         return ResponseEntity.ok(acuseService.recibir(request));
+    }
+
+    /** HU12 (Paso 7, opcional) — Entregar el acuse al área remitente (R4/R5). ACUSE_RECIBIDO → CICLO_CERRADO. */
+    @PostMapping("/{id}/entrega-area")
+    @PreAuthorize("hasAnyRole('R4','R5')")
+    public ResponseEntity<EntregaAcuseAreaResponse> registrarEntregaArea(@PathVariable Long id,
+                                                                         @RequestBody(required = false) EntregaAcuseAreaRequest request) {
+        return ResponseEntity.ok(acuseService.registrarEntregaArea(id, request));
     }
 
     @GetMapping("/{id}")

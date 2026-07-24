@@ -27,18 +27,35 @@ Autorización backend con `@PreAuthorize("hasRole('Rx')")`. Defensa en profundid
 | POST/PUT/DELETE | `/api/catalogo/series/**` | R1, R2 |
 | GET | `/api/catalogo/areas`, `/{id}` | Autenticado |
 | POST/PUT/DELETE | `/api/catalogo/areas/**` | R1, R2 |
+| POST | `/api/correspondencia/entrada` | R4 |
+| GET | `/api/correspondencia/entrada/bandeja` | Autenticado |
+| POST | `/api/correspondencia/salida` | R4, R5 |
+| GET | `/api/correspondencia/salida/{id}`, `/salida/bandeja` | Autenticado |
+| POST | `/api/correspondencia/salida/{id}/ruta`, `/{id}/paqueteria` | R3 |
+| POST | `/api/correspondencia/acuse` | R4 |
+| GET | `/api/correspondencia/acuse/{id}` | Autenticado |
+| POST | `/api/correspondencia/devolucion` | R3, R4 |
+| GET | `/api/correspondencia/devolucion/{id}` | Autenticado |
 
-## Proyección por HU (al implementarse)
+> Los `GET` de correspondencia (detalle y bandejas) no llevan `@PreAuthorize`: cualquier autenticado los consulta. La escritura (`POST`) sí está restringida por rol.
+
+## Endpoints por Historia de Usuario (implementados)
+
+| HU | Endpoint(s) | Rol(es) | Transición de estado (salida) |
+|---|---|---|---|
+| HU08 | `POST /entrada`, `GET /entrada/bandeja` | R4 | — (registro de entrada) |
+| HU09 | `POST /salida`, `GET /salida/{id}`, `GET /salida/bandeja` | R4, R5 | crea la salida en `PENDIENTE` |
+| HU10 | `POST /salida/{id}/ruta`, `POST /salida/{id}/paqueteria` | R3 | `PENDIENTE` → `EN_RUTA` |
+| HU12 | `POST /acuse`, `GET /acuse/{id}` | R4 | `EN_RUTA`/`ENTREGADO` → `ACUSE_RECIBIDO` |
+| HU13 | `POST /devolucion`, `GET /devolucion/{id}` | R3, R4 | `EN_RUTA`/`ENTREGADO` → `NO_ENTREGADO` |
+
+Estados de `correspondencia_salida`: `PENDIENTE`, `EN_RUTA`, `ENTREGADO`, `ACUSE_RECIBIDO`, `CICLO_CERRADO`, `NO_ENTREGADO`.
+
+## Proyección (HU no implementadas)
 | HU | Endpoint base | Rol(es) |
 |---|---|---|
 | HU05 | `PUT /api/users/{id}/roles` | R1 |
-| HU08 | `/api/correspondencia/entrada` | R4 |
-| HU09 | `/api/correspondencia/salida` | R4 (urgente → R3 autoriza) |
-| HU10 | `/api/correspondencia/salida/envios/ruta` | R3 |
-| HU11 | `/api/correspondencia/entrada/bandeja` | R5 |
-| HU12 | `/api/correspondencia/acuse` (recepción) | R4 |
-| HU13 | `/api/correspondencia/acuse` (entrega) | R4 |
-| HU14 | `/api/correspondencia/devolucion` | R4 |
+| HU11 | consulta de bandeja por personal de área | R5 |
 | HU03 | `/api/auth/recuperar-password`, `/restablecer-password` | Público |
 
 ## Frontend (guards)

@@ -37,7 +37,7 @@ public class AreaServiceImpl implements AreaService {
 
     @Override
     @Transactional(readOnly = true)
-    public AreaResponse obtenerPorId(Long id) {
+    public AreaResponse obtenerPorId(Integer id) {
         return AreaMapper.toResponse(findArea(id));
     }
 
@@ -54,7 +54,7 @@ public class AreaServiceImpl implements AreaService {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public AreaResponse actualizar(Long id, AreaRequest request) {
+    public AreaResponse actualizar(Integer id, AreaRequest request) {
         Area area = findArea(id);
         if (areaRepository.existsByCodigoAndIdNot(request.getCodigo(), id)) {
             throw new BusinessException("Ya existe un área con la clave " + request.getCodigo());
@@ -67,18 +67,18 @@ public class AreaServiceImpl implements AreaService {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public void eliminar(Long id) {
+    public void eliminar(Integer id) {
         Area area = findArea(id);
         area.setActiva(false);
         areaRepository.save(area);
     }
 
-    private Area findArea(Long id) {
+    private Area findArea(Integer id) {
         return areaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Area", id));
     }
 
-    private Area resolveParent(Long parentAreaId) {
+    private Area resolveParent(Integer parentAreaId) {
         if (parentAreaId == null) {
             return null;
         }

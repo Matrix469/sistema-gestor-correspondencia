@@ -14,7 +14,7 @@ public class RegistroSalidaResponse {
     private Long id;
     private String numeroControl;
     private String estado;
-    private Long areaRemitenteId;
+    private Integer areaRemitenteId;
     private String areaRemitenteNombre;
     private String destinatarioNombre;
     private String destinatarioInstitucion;

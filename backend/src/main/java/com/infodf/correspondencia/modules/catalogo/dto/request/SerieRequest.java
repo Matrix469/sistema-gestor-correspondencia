@@ -18,5 +18,5 @@ public class SerieRequest {
     private String descripcion;
 
     /** Área responsable de la serie (opcional). */
-    private Long areaId;
+    private Integer areaId;
 }

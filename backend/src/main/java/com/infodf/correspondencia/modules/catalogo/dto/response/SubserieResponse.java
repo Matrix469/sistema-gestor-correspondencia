@@ -9,7 +9,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class SubserieResponse {
 
-    private Long id;
+    private Integer id;
     private String codigo;
     private String nombre;
     private String descripcion;

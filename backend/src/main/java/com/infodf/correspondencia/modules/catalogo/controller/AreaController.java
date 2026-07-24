@@ -34,7 +34,7 @@ public class AreaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AreaResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<AreaResponse> obtenerPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(areaService.obtenerPorId(id));
     }
 
@@ -46,14 +46,14 @@ public class AreaController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('R1', 'R2')")
-    public ResponseEntity<AreaResponse> actualizar(@PathVariable Long id,
+    public ResponseEntity<AreaResponse> actualizar(@PathVariable Integer id,
                                                    @Valid @RequestBody AreaRequest request) {
         return ResponseEntity.ok(areaService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('R1', 'R2')")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
         areaService.eliminar(id);
         return ResponseEntity.noContent().build();
     }

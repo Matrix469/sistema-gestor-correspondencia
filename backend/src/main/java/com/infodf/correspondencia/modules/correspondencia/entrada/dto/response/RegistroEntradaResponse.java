@@ -22,7 +22,7 @@ public class RegistroEntradaResponse {
     private String remitenteTelefono;
     private String remitenteEmail;
 
-    private Long areaDestinatariaId;
+    private Integer areaDestinatariaId;
     private String areaDestinatariaNombre;
 
     private String asunto;

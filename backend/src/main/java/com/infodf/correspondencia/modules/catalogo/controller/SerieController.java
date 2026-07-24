@@ -37,7 +37,7 @@ public class SerieController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SerieResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<SerieResponse> obtenerPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(serieService.obtenerPorId(id));
     }
 
@@ -50,14 +50,14 @@ public class SerieController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('R1', 'R2')")
-    public ResponseEntity<SerieResponse> actualizar(@PathVariable Long id,
+    public ResponseEntity<SerieResponse> actualizar(@PathVariable Integer id,
                                                     @Valid @RequestBody SerieRequest request) {
         return ResponseEntity.ok(serieService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('R1', 'R2')")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
         serieService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
@@ -65,13 +65,13 @@ public class SerieController {
     // --- Subseries ---
 
     @GetMapping("/{serieId}/subseries")
-    public ResponseEntity<List<SubserieResponse>> listarSubseries(@PathVariable Long serieId) {
+    public ResponseEntity<List<SubserieResponse>> listarSubseries(@PathVariable Integer serieId) {
         return ResponseEntity.ok(serieService.listarSubseries(serieId));
     }
 
     @PostMapping("/{serieId}/subseries")
     @PreAuthorize("hasAnyRole('R1', 'R2')")
-    public ResponseEntity<SubserieResponse> crearSubserie(@PathVariable Long serieId,
+    public ResponseEntity<SubserieResponse> crearSubserie(@PathVariable Integer serieId,
                                                           @Valid @RequestBody SubserieRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(serieService.crearSubserie(serieId, request));
     }

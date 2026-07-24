@@ -50,7 +50,7 @@ public class SerieServiceImpl implements SerieService {
 
     @Override
     @Transactional(readOnly = true)
-    public SerieResponse obtenerPorId(Long id) {
+    public SerieResponse obtenerPorId(Integer id) {
         return SerieMapper.toResponse(findSerie(id));
     }
 
@@ -67,7 +67,7 @@ public class SerieServiceImpl implements SerieService {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public SerieResponse actualizar(Long id, SerieRequest request) {
+    public SerieResponse actualizar(Integer id, SerieRequest request) {
         Serie serie = findSerie(id);
         if (serieRepository.existsByCodigoAndIdNot(request.getCodigo(), id)) {
             throw new BusinessException("Ya existe una serie con el código " + request.getCodigo());
@@ -81,7 +81,7 @@ public class SerieServiceImpl implements SerieService {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public void eliminar(Long id) {
+    public void eliminar(Integer id) {
         Serie serie = findSerie(id);
         // TODO (HU08+): impedir desactivar si la serie tiene documentos asociados.
         serie.setActiva(false);
@@ -92,7 +92,7 @@ public class SerieServiceImpl implements SerieService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SubserieResponse> listarSubseries(Long serieId) {
+    public List<SubserieResponse> listarSubseries(Integer serieId) {
         findSerie(serieId);
         return subserieRepository.findBySerieIdAndActivaTrue(serieId).stream()
                 .map(SubserieMapper::toResponse)
@@ -101,7 +101,7 @@ public class SerieServiceImpl implements SerieService {
 
     @Override
     @CacheEvict(value = CACHE, allEntries = true)
-    public SubserieResponse crearSubserie(Long serieId, SubserieRequest request) {
+    public SubserieResponse crearSubserie(Integer serieId, SubserieRequest request) {
         Serie serie = findSerie(serieId);
         if (subserieRepository.existsByCodigo(request.getCodigo())) {
             throw new BusinessException("Ya existe una subserie con el código " + request.getCodigo());
@@ -111,12 +111,12 @@ public class SerieServiceImpl implements SerieService {
         return SubserieMapper.toResponse(subserieRepository.save(subserie));
     }
 
-    private Serie findSerie(Long id) {
+    private Serie findSerie(Integer id) {
         return serieRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Serie", id));
     }
 
-    private Area resolveArea(Long areaId) {
+    private Area resolveArea(Integer areaId) {
         if (areaId == null) {
             return null;
         }

@@ -9,10 +9,10 @@ import lombok.Data;
 @AllArgsConstructor
 public class AreaResponse {
 
-    private Long id;
+    private Integer id;
     private String codigo;
     private String nombre;
-    private Long parentAreaId;
+    private Integer parentAreaId;
     private String parentAreaNombre;
     private boolean activa;
 }

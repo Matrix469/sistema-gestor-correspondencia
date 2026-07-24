@@ -5,6 +5,7 @@ import Field from '../../../shared/components/ui/Field'
 import Switch from '../../../shared/components/ui/Switch'
 import StatusBadge from '../../../shared/components/ui/StatusBadge'
 import SuccessModal from '../../../shared/components/ui/SuccessModal'
+import { useAuth } from '../../../shared/hooks/useAuth'
 
 // Estados de correspondencia_salida (CHECK de la BD).
 const ESTADOS_SALIDA = {
@@ -47,6 +48,14 @@ export default function SalidaPage() {
   const [urgente, setUrgente] = useState(false)
   const [urgenteJustificacion, setUrgenteJustificacion] = useState('')
   const [fechaEnvioProgramado, setFechaEnvioProgramado] = useState('')
+  const { hasRole } = useAuth()
+  const [despacho, setDespacho] = useState(null)
+  const [despachoTipo, setDespachoTipo] = useState('MENSAJERO')
+  const [mensajeroNombre, setMensajeroNombre] = useState('')
+  const [empresa, setEmpresa] = useState('')
+  const [numeroGuia, setNumeroGuia] = useState('')
+  const [viaPaq, setViaPaq] = useState('PAQUETERIA_PRIVADA')
+  const [despachoError, setDespachoError] = useState('')
 
   const fetchData = async () => {
     setLoading(true)
@@ -106,6 +115,21 @@ export default function SalidaPage() {
     }
   }
 
+  const handleDespachar = async () => {
+    setDespachoError('')
+    try {
+      if (despachoTipo === 'MENSAJERO') {
+        await apiClient.post(`/correspondencia/salida/${despacho.salidaId}/ruta`, { mensajeroNombre })
+      } else {
+        await apiClient.post(`/correspondencia/salida/${despacho.salidaId}/paqueteria`, { empresa, numeroGuia, via: viaPaq })
+      }
+      setDespacho(null); setMensajeroNombre(''); setEmpresa(''); setNumeroGuia('')
+      fetchData()
+    } catch (err) {
+      setDespachoError(err.response?.data?.message || 'Error al despachar.')
+    }
+  }
+
   // Vista: Bandeja
   const bandejaContent = (
     <div className="rounded-xl overflow-hidden"
@@ -143,7 +167,7 @@ export default function SalidaPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr style={{ backgroundColor: 'var(--color-surface-container-low)', color: 'var(--color-on-surface-variant)' }}>
-                  {['No. Control', 'Destinatario', 'Asunto', 'Area Remitente', 'Estado', 'Fecha Registro'].map(h => (
+                  {['No. Control', 'Destinatario', 'Asunto', 'Area Remitente', 'Estado', 'Fecha Registro', 'Accion'].map(h => (
                     <th key={h} className="px-5 py-3 text-xs font-semibold uppercase tracking-wider">{h}</th>
                   ))}
                 </tr>
@@ -181,6 +205,16 @@ export default function SalidaPage() {
                     <td className="px-5 py-3.5 text-xs" style={{ color: 'var(--color-on-surface-variant)', fontFamily: '"IBM Plex Mono", monospace' }}>
                       {item.fechaRegistro ? new Date(item.fechaRegistro).toLocaleDateString('es-MX') : 'S/D'}
                     </td>
+                    <td className="px-5 py-3.5">
+                      {item.estado === 'PENDIENTE' && hasRole('R3') && (
+                        <button onClick={() => setDespacho({ salidaId: item.id, numeroControl: item.numeroControl })}
+                          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                          style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>local_shipping</span>
+                          Despachar
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -204,6 +238,14 @@ export default function SalidaPage() {
                     style={{ backgroundColor: 'var(--color-surface-container-high)', color: 'var(--color-secondary)' }}>
                     {item.areaRemitenteNombre}
                   </span>
+                  {item.estado === 'PENDIENTE' && hasRole('R3') && (
+                    <button onClick={() => setDespacho({ salidaId: item.id, numeroControl: item.numeroControl })}
+                      className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg"
+                      style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+                      <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>local_shipping</span>
+                      Despachar
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -383,6 +425,41 @@ export default function SalidaPage() {
           <span className="text-sm">Cargando informacion...</span>
         </div>
       ) : activeView === 'bandeja' ? bandejaContent : registrarContent}
+
+      {despacho && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ backgroundColor: 'rgba(47,48,52,0.6)', backdropFilter: 'blur(4px)' }}>
+          <div className="w-full max-w-md mx-4 rounded-2xl overflow-hidden" style={{ backgroundColor: 'var(--color-surface-container-lowest)', boxShadow: '0 24px 60px rgba(0,0,0,0.25)' }}>
+            <div className="px-6 py-5 flex items-center justify-between" style={{ borderBottom: '1px solid var(--color-outline-variant)' }}>
+              <h3 className="text-base font-bold" style={{ color: 'var(--color-primary)' }}>Despachar {despacho.numeroControl}</h3>
+              <button onClick={() => setDespacho(null)} className="material-symbols-outlined" style={{ color: 'var(--color-on-surface-variant)' }}>close</button>
+            </div>
+            <div className="px-6 py-5 flex flex-col gap-4">
+              <div className="flex gap-2">
+                {[{ k: 'MENSAJERO', l: 'Mensajero interno' }, { k: 'PAQUETERIA', l: 'Paqueteria' }].map(o => (
+                  <button key={o.k} onClick={() => setDespachoTipo(o.k)} className="flex-1 py-2 rounded-lg text-sm font-medium"
+                    style={{ backgroundColor: despachoTipo === o.k ? 'var(--color-primary)' : 'var(--color-surface-container-high)', color: despachoTipo === o.k ? 'var(--color-on-primary)' : 'var(--color-on-surface)' }}>{o.l}</button>
+                ))}
+              </div>
+              {despachoTipo === 'MENSAJERO' ? (
+                <Field label="Nombre del mensajero" id="mensajero" required>
+                  <input id="mensajero" value={mensajeroNombre} onChange={e => setMensajeroNombre(e.target.value)} style={inputBase} />
+                </Field>
+              ) : (
+                <>
+                  <Field label="Empresa" id="emp" required><input id="emp" value={empresa} onChange={e => setEmpresa(e.target.value)} style={inputBase} /></Field>
+                  <Field label="Numero de guia" id="guia" required><input id="guia" value={numeroGuia} onChange={e => setNumeroGuia(e.target.value)} style={inputBase} /></Field>
+                  <Field label="Via" id="via"><select id="via" value={viaPaq} onChange={e => setViaPaq(e.target.value)} style={inputBase}><option value="PAQUETERIA_PRIVADA">Paqueteria privada</option><option value="CORREOS_MEXICO">Correos Mexico</option></select></Field>
+                </>
+              )}
+              {despachoError && <p className="text-sm" style={{ color: 'var(--color-error)' }}>{despachoError}</p>}
+              <div className="flex gap-3">
+                <button onClick={() => setDespacho(null)} className="flex-1 py-2.5 rounded-lg text-sm font-semibold" style={{ border: '1px solid var(--color-outline-variant)', color: 'var(--color-on-surface)' }}>Cancelar</button>
+                <button onClick={handleDespachar} disabled={despachoTipo === 'MENSAJERO' ? !mensajeroNombre : (!empresa || !numeroGuia)} className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white" style={{ backgroundColor: 'var(--color-primary-container)' }}>Confirmar despacho</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {successData && (
         <SuccessModal

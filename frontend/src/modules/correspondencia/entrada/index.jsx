@@ -1,54 +1,12 @@
 import { useState, useEffect } from 'react'
 import apiClient from '../../../shared/services/apiClient'
+import { inputBase } from '../../../shared/utils/styles'
+import Field from '../../../shared/components/ui/Field'
+import Switch from '../../../shared/components/ui/Switch'
+import StatusBadge from '../../../shared/components/ui/StatusBadge'
+import SuccessModal from '../../../shared/components/ui/SuccessModal'
 
-// ── Helpers de estilo ─────────────────────────────────────────────────────────
-const inputBase = {
-  width: '100%',
-  padding: '8px 12px',
-  fontSize: '14px',
-  lineHeight: '20px',
-  borderRadius: '6px',
-  border: '1px solid var(--color-outline-variant)',
-  backgroundColor: 'var(--color-surface-container-lowest)',
-  color: 'var(--color-on-surface)',
-  outline: 'none',
-  transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-}
-
-function Field({ label, id, required, children }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider"
-        style={{ color: 'var(--color-on-surface-variant)' }}>
-        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
-      </label>
-      {children}
-    </div>
-  )
-}
-
-/** Switch (toggle) accesible y profesional, con color de acento configurable. */
-function Switch({ checked, onChange, accent = 'var(--color-primary)' }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-      className="relative inline-flex shrink-0 items-center cursor-pointer rounded-full transition-colors duration-200"
-      style={{
-        width: 42, height: 24,
-        backgroundColor: checked ? accent : 'var(--color-surface-container-highest)',
-        border: `1px solid ${checked ? accent : 'var(--color-outline-variant)'}`,
-      }}>
-      <span className="rounded-full bg-white"
-        style={{
-          width: 18, height: 18, margin: 2,
-          transform: checked ? 'translateX(18px)' : 'translateX(0)',
-          transition: 'transform 0.2s ease',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.35)',
-        }} />
-    </button>
-  )
-}
-
-/** Badge semilla por estado de la BD (entrada). */
+// Estados de correspondencia_entrada (CHECK de la BD).
 const ESTADOS = {
   REGISTRADA:  { label: 'Registrada',  bg: 'rgba(18,95,170,0.12)',  color: '#125faa', dot: '#125faa' },
   NOTIFICADA:  { label: 'Notificada',  bg: 'rgba(10,58,107,0.12)',  color: '#0a3a6b', dot: '#0a3a6b' },
@@ -57,91 +15,11 @@ const ESTADOS = {
   CERRADA:     { label: 'Cerrada',     bg: 'var(--color-surface-container-high)', color: 'var(--color-on-surface-variant)', dot: 'var(--color-outline)' },
 }
 
-function Pill({ icon, label, bg, color, solid = false }) {
-  return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
-      style={{ backgroundColor: bg, color, fontSize: '11px', fontWeight: 700, letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
-      {icon && <span className="material-symbols-outlined" style={{ fontSize: '12px', fontVariationSettings: solid ? '"FILL" 1' : '"FILL" 0' }}>{icon}</span>}
-      {label}
-    </span>
-  )
-}
-
-/** Estado del documento + indicadores de urgente/confidencial. */
-function StatusBadge({ estado, urgente, confidencial }) {
-  const e = ESTADOS[estado] || { label: estado || '—', bg: 'var(--color-surface-container-high)', color: 'var(--color-on-surface-variant)', dot: 'var(--color-outline)' }
-  return (
-    <div className="inline-flex flex-wrap items-center gap-1">
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full"
-        style={{ backgroundColor: e.bg, color: e.color, fontSize: '11px', fontWeight: 600, letterSpacing: '0.03em' }}>
-        <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: e.dot }} />
-        {e.label}
-      </span>
-      {urgente && <Pill icon="bolt" label="Urgente" bg="rgba(217,119,6,0.14)" color="#92400e" solid />}
-      {confidencial && <Pill icon="lock" label="Confidencial" bg="rgba(62,27,0,0.14)" color="#3e1b00" solid />}
-    </div>
-  )
-}
-
-/** Modal de éxito (acuse) tras registrar. */
-function SuccessModal({ data, onClose }) {
-  const fila = (label, value, mono = false) => (
-    <div className="flex items-center justify-between py-2" style={{ borderBottom: '1px solid var(--color-surface-container-high)' }}>
-      <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--color-on-surface-variant)' }}>{label}</span>
-      <span className="text-sm font-semibold" style={{ color: 'var(--color-on-surface)', fontFamily: mono ? '"IBM Plex Mono", monospace' : 'inherit' }}>{value || '—'}</span>
-    </div>
-  )
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(47,48,52,0.6)', backdropFilter: 'blur(4px)' }}>
-      <div className="w-full max-w-md mx-4 rounded-2xl overflow-hidden"
-        style={{ backgroundColor: 'var(--color-surface-container-lowest)', boxShadow: '0 24px 60px rgba(0,0,0,0.25)' }}>
-        {/* Header */}
-        <div className="px-6 py-6 text-center" style={{ background: 'linear-gradient(135deg, #16a34a, #27AE60)' }}>
-          <span className="material-symbols-outlined text-white" style={{ fontSize: '48px', fontVariationSettings: '"FILL" 1' }}>
-            check_circle
-          </span>
-          <h3 className="text-lg font-bold text-white mt-2">Registro exitoso</h3>
-          <p className="text-sm text-white/80 mt-1">Documento registrado en el sistema</p>
-        </div>
-        {/* Cuerpo */}
-        <div className="px-6 py-6 flex flex-col gap-4">
-          {/* Folio destacado */}
-          <div className="text-center">
-            <p className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--color-on-surface-variant)' }}>Folio asignado</p>
-            <div className="inline-block px-6 py-3 rounded-lg"
-              style={{ backgroundColor: 'var(--color-primary-fixed)', border: '2px dashed var(--color-secondary)' }}>
-              <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '22px', fontWeight: 700, color: 'var(--color-primary)', letterSpacing: '0.05em' }}>
-                {data.folio}
-              </span>
-            </div>
-          </div>
-          {/* Detalle */}
-          <div className="px-1">
-            {fila('Tipo', data.tipoDocumento)}
-            {fila('Remitente', data.remitenteNombre)}
-            {fila('Área destinataria', data.areaDestinatariaNombre)}
-          </div>
-          <p className="text-xs text-center" style={{ color: 'var(--color-on-surface-variant)' }}>
-            Guarda este folio para dar seguimiento al documento.
-          </p>
-          <div className="flex gap-3 w-full mt-1">
-            <button className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-colors"
-              style={{ border: '1px solid var(--color-outline-variant)', color: 'var(--color-on-surface)' }}
-              onClick={onClose}>
-              Cerrar
-            </button>
-            <button className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              style={{ backgroundColor: 'var(--color-primary-container)' }}
-              onClick={() => { window.print(); onClose() }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>print</span>
-              Imprimir acuse
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+function indicadoresEntrada(item) {
+  const out = []
+  if (item.urgente) out.push({ icon: 'bolt', label: 'Urgente', bg: 'rgba(217,119,6,0.14)', color: '#92400e' })
+  if (item.confidencial) out.push({ icon: 'lock', label: 'Confidencial', bg: 'rgba(62,27,0,0.14)', color: '#3e1b00' })
+  return out
 }
 
 /** HU08 + HU11 — Correspondencia de Entrada: Bandeja Ledger + Formulario Ventanilla */
@@ -335,7 +213,7 @@ export default function EntradaPage() {
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <StatusBadge estado={item.estado} urgente={item.urgente} confidencial={item.confidencial} />
+                      <StatusBadge estado={item.estado} estadosMap={ESTADOS} indicadores={indicadoresEntrada(item)} />
                     </td>
                     <td className="px-5 py-3.5 text-xs" style={{ color: 'var(--color-on-surface-variant)', fontFamily: '"IBM Plex Mono", monospace' }}>
                       {item.fechaRecepcion ? new Date(item.fechaRecepcion).toLocaleDateString('es-MX') : '—'}
@@ -363,7 +241,7 @@ export default function EntradaPage() {
                   <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '13px', fontWeight: 700, color: 'var(--color-primary)' }}>
                     {item.folio}
                   </span>
-                  <StatusBadge estado={item.estado} urgente={item.urgente} confidencial={item.confidencial} />
+                  <StatusBadge estado={item.estado} estadosMap={ESTADOS} indicadores={indicadoresEntrada(item)} />
                 </div>
                 <p className="text-sm font-semibold" style={{ color: 'var(--color-on-surface)' }}>{item.remitenteNombre}</p>
                 {item.remitenteInstitucion && (
@@ -663,7 +541,17 @@ export default function EntradaPage() {
 
       {/* Modal de éxito */}
       {successData && (
-        <SuccessModal data={successData} onClose={() => { setSuccessData(null); setActiveView('bandeja') }} />
+        <SuccessModal
+          folio={successData.folio}
+          folioLabel="Folio asignado"
+          rows={[
+            { label: 'Tipo', value: successData.tipoDocumento },
+            { label: 'Remitente', value: successData.remitenteNombre },
+            { label: 'Área destinataria', value: successData.areaDestinatariaNombre },
+          ]}
+          onPrint={() => window.print()}
+          onClose={() => { setSuccessData(null); setActiveView('bandeja') }}
+        />
       )}
     </div>
   )

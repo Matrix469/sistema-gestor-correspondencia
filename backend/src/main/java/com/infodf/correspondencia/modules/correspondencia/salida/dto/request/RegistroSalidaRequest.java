@@ -16,7 +16,7 @@ public class RegistroSalidaRequest {
     private Long entradaOrigenId;
 
     @NotNull(message = "El área remitente es obligatoria")
-    private Long areaRemitenteId;
+    private Integer areaRemitenteId;
 
     @NotBlank(message = "El nombre del destinatario es obligatorio")
     private String destinatarioNombre;

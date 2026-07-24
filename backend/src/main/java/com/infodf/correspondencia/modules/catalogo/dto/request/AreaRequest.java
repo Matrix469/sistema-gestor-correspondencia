@@ -16,5 +16,5 @@ public class AreaRequest {
     private String nombre;
 
     /** Área jerárquica superior (opcional; null = nivel central). */
-    private Long parentAreaId;
+    private Integer parentAreaId;
 }

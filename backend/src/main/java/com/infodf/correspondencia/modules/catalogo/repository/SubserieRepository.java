@@ -5,13 +5,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface SubserieRepository extends JpaRepository<Subserie, Long> {
+public interface SubserieRepository extends JpaRepository<Subserie, Integer> {
 
     boolean existsByCodigo(String codigo);
 
-    boolean existsByCodigoAndIdNot(String codigo, Long id);
+    boolean existsByCodigoAndIdNot(String codigo, Integer id);
 
-    List<Subserie> findBySerieIdAndActivaTrue(Long serieId);
+    List<Subserie> findBySerieIdAndActivaTrue(Integer serieId);
 
-    long countBySerieIdAndActivaTrue(Long serieId);
+    long countBySerieIdAndActivaTrue(Integer serieId);
 }

@@ -11,11 +11,11 @@ import java.util.List;
 @AllArgsConstructor
 public class SerieResponse {
 
-    private Long id;
+    private Integer id;
     private String codigo;
     private String nombre;
     private String descripcion;
-    private Long areaId;
+    private Integer areaId;
     private String areaNombre;
     private boolean activa;
 

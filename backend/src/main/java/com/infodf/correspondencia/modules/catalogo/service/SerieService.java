@@ -11,17 +11,17 @@ public interface SerieService {
 
     List<SerieResponse> listar();
 
-    SerieResponse obtenerPorId(Long id);
+    SerieResponse obtenerPorId(Integer id);
 
     SerieResponse crear(SerieRequest request);
 
-    SerieResponse actualizar(Long id, SerieRequest request);
+    SerieResponse actualizar(Integer id, SerieRequest request);
 
     /** Soft-delete: marca la serie como inactiva (active=false). */
-    void eliminar(Long id);
+    void eliminar(Integer id);
 
     // --- Subseries ---
-    List<SubserieResponse> listarSubseries(Long serieId);
+    List<SubserieResponse> listarSubseries(Integer serieId);
 
-    SubserieResponse crearSubserie(Long serieId, SubserieRequest request);
+    SubserieResponse crearSubserie(Integer serieId, SubserieRequest request);
 }
