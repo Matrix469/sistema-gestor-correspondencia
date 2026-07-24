@@ -1,8 +1,10 @@
 package com.infodf.correspondencia.modules.auth.controller;
 
+import com.infodf.correspondencia.modules.auth.dto.request.ActualizarPerfilRequest;
 import com.infodf.correspondencia.modules.auth.dto.request.ActualizarRolesRequest;
 import com.infodf.correspondencia.modules.auth.dto.request.CambiarEstadoRequest;
 import com.infodf.correspondencia.modules.auth.dto.request.RegistroUsuarioRequest;
+import com.infodf.correspondencia.modules.auth.dto.response.ResumenUsuarioResponse;
 import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.service.UserService;
 import jakarta.validation.Valid;
@@ -30,10 +32,31 @@ public class UserController {
         this.userService = userService;
     }
 
+    /** HU06 — Resumen de usuarios para el dashboard (R1). */
+    @GetMapping("/resumen")
+    @PreAuthorize("hasRole('R1')")
+    public ResponseEntity<ResumenUsuarioResponse> resumen() {
+        return ResponseEntity.ok(userService.resumen());
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('R1')")
     public ResponseEntity<List<UserResponse>> listar() {
         return ResponseEntity.ok(userService.listar());
+    }
+
+    /** Obtener perfil del usuario autenticado en sesión. */
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserResponse> obtenerPerfilPropio() {
+        return ResponseEntity.ok(userService.obtenerPerfilAutenticado());
+    }
+
+    /** Actualizar datos de perfil o contraseña del usuario autenticado. */
+    @PutMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserResponse> actualizarPerfilPropio(@Valid @RequestBody ActualizarPerfilRequest request) {
+        return ResponseEntity.ok(userService.actualizarPerfilAutenticado(request));
     }
 
     @GetMapping("/{id}")

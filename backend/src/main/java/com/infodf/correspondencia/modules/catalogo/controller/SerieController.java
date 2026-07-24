@@ -2,6 +2,7 @@ package com.infodf.correspondencia.modules.catalogo.controller;
 
 import com.infodf.correspondencia.modules.catalogo.dto.request.SerieRequest;
 import com.infodf.correspondencia.modules.catalogo.dto.request.SubserieRequest;
+import com.infodf.correspondencia.modules.catalogo.dto.response.ResumenCatalogoResponse;
 import com.infodf.correspondencia.modules.catalogo.dto.response.SerieResponse;
 import com.infodf.correspondencia.modules.catalogo.dto.response.SubserieResponse;
 import com.infodf.correspondencia.modules.catalogo.service.SerieService;
@@ -28,6 +29,13 @@ public class SerieController {
 
     public SerieController(SerieService serieService) {
         this.serieService = serieService;
+    }
+
+    /** HU06 — Resumen del catálogo para el dashboard (R2). */
+    @GetMapping("/resumen")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
+    public ResponseEntity<ResumenCatalogoResponse> resumen() {
+        return ResponseEntity.ok(serieService.resumen());
     }
 
     // Lectura: cualquier autenticado (R2/R4/R5 la necesitan para registrar correspondencia).

@@ -2,8 +2,12 @@ package com.infodf.correspondencia.modules.correspondencia.entrada.mapper;
 
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.request.RegistroEntradaRequest;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.BandejaItemResponse;
+import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.NotificacionResponse;
+import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.RecepcionResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.RegistroEntradaResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.model.CorrespondenciaEntrada;
+import com.infodf.correspondencia.modules.correspondencia.entrada.model.NotificacionEntrada;
+import com.infodf.correspondencia.modules.correspondencia.entrada.model.RecepcionEntrada;
 
 import java.time.LocalDateTime;
 
@@ -74,6 +78,38 @@ public class EntradaMapper {
                 .urgente(e.isUrgente())
                 .confidencial(e.isConfidencial())
                 .fechaRecepcion(e.getFechaRecepcion())
+                .build();
+    }
+
+    public static NotificacionResponse toNotificacionResponse(NotificacionEntrada n) {
+        if (n == null) {
+            return null;
+        }
+        return NotificacionResponse.builder()
+                .id(n.getId())
+                .correspondenciaId(n.getCorrespondencia() != null ? n.getCorrespondencia().getId() : null)
+                .folio(n.getCorrespondencia() != null ? n.getCorrespondencia().getFolio() : null)
+                .areaId(n.getArea() != null ? n.getArea().getId() : null)
+                .areaNombre(n.getArea() != null ? n.getArea().getNombre() : null)
+                .tipo(n.getTipo())
+                .enviadoAt(n.getEnviadoAt())
+                .leido(n.isLeido())
+                .estado(n.getCorrespondencia() != null ? n.getCorrespondencia().getEstado() : null)
+                .build();
+    }
+
+    public static RecepcionResponse toRecepcionResponse(RecepcionEntrada r) {
+        if (r == null) {
+            return null;
+        }
+        return RecepcionResponse.builder()
+                .id(r.getId())
+                .correspondenciaId(r.getCorrespondencia() != null ? r.getCorrespondencia().getId() : null)
+                .folio(r.getCorrespondencia() != null ? r.getCorrespondencia().getFolio() : null)
+                .areaUsuarioId(r.getAreaUsuarioId())
+                .fechaRecepcionFisica(r.getFechaRecepcionFisica())
+                .observaciones(r.getObservaciones())
+                .estado(r.getCorrespondencia() != null ? r.getCorrespondencia().getEstado() : null)
                 .build();
     }
 }

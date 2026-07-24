@@ -399,7 +399,7 @@ export default function SalidaPage() {
         <div className="flex gap-2">
           {[
             { key: 'bandeja', label: 'Bandeja', icon: 'outbox' },
-            { key: 'registrar', label: 'Nueva Salida', icon: 'app_registration' }
+            ...((hasRole('R4') || hasRole('R5')) ? [{ key: 'registrar', label: 'Nueva Salida', icon: 'app_registration' }] : [])
           ].map(v => (
             <button key={v.key} onClick={() => { setActiveView(v.key); setError('') }}
               className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200"

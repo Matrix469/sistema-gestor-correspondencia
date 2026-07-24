@@ -14,4 +14,7 @@ public interface SubserieRepository extends JpaRepository<Subserie, Integer> {
     List<Subserie> findBySerieIdAndActivaTrue(Integer serieId);
 
     long countBySerieIdAndActivaTrue(Integer serieId);
+
+    /** HU06 — Conteo total de subseries activas (dashboard). */
+    long countByActivaTrue();
 }

@@ -9,6 +9,7 @@ import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.En
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.ResumenSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.mapper.SalidaMapper;
 import com.infodf.correspondencia.modules.correspondencia.salida.model.CorrespondenciaSalida;
 import com.infodf.correspondencia.modules.correspondencia.salida.model.EnvioPaqueteria;
@@ -26,7 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -84,6 +87,30 @@ public class SalidaServiceImpl implements SalidaService {
         return salidaRepository.findAll().stream()
                 .map(SalidaMapper::toBandejaItem)
                 .toList();
+    }
+
+    /** HU06 — Resumen global de salida por estado (dashboard). */
+    @Override
+    @Transactional(readOnly = true)
+    public ResumenSalidaResponse resumen() {
+        Map<String, Long> porEstado = salidaRepository.contarPorEstado().stream()
+                .collect(Collectors.toMap(r -> (String) r[0], r -> (Long) r[1]));
+        long total = porEstado.values().stream().mapToLong(Long::longValue).sum();
+        return ResumenSalidaResponse.builder().total(total).porEstado(porEstado).build();
+    }
+
+    /** HU06 — Resumen de salida por estado, filtrado por las áreas del R5 (dashboard). */
+    @Override
+    @Transactional(readOnly = true)
+    public ResumenSalidaResponse miResumen() {
+        List<Integer> areaIds = usuarioAutenticadoResolver.getAreaIds();
+        if (areaIds.isEmpty()) {
+            return ResumenSalidaResponse.builder().total(0).porEstado(Map.of()).build();
+        }
+        Map<String, Long> porEstado = salidaRepository.contarPorEstadoByAreaRemitenteIds(areaIds).stream()
+                .collect(Collectors.toMap(r -> (String) r[0], r -> (Long) r[1]));
+        long total = porEstado.values().stream().mapToLong(Long::longValue).sum();
+        return ResumenSalidaResponse.builder().total(total).porEstado(porEstado).build();
     }
 
     /** HU10 — Asignación de mensajero interno (transición PENDIENTE → EN_RUTA). */

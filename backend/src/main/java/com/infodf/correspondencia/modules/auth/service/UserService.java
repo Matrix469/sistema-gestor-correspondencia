@@ -1,6 +1,8 @@
 package com.infodf.correspondencia.modules.auth.service;
 
+import com.infodf.correspondencia.modules.auth.dto.request.ActualizarPerfilRequest;
 import com.infodf.correspondencia.modules.auth.dto.request.RegistroUsuarioRequest;
+import com.infodf.correspondencia.modules.auth.dto.response.ResumenUsuarioResponse;
 import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.mapper.UserMapper;
 import com.infodf.correspondencia.modules.auth.model.Role;
@@ -23,7 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -56,6 +60,49 @@ public class UserService {
         return userRepository.findById(id)
                 .map(UserMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario", id));
+    }
+
+    /** Obtener datos del perfil del usuario en sesión. */
+    public UserResponse obtenerPerfilAutenticado() {
+        Integer authId = obtenerIdAutenticado();
+        if (authId == null) {
+            throw new BusinessException("No hay una sesión de usuario activa.");
+        }
+        return obtenerPorId(authId);
+    }
+
+    /** Actualizar datos del perfil y opcionalmente cambiar contraseña del usuario en sesión. */
+    @Transactional
+    public UserResponse actualizarPerfilAutenticado(ActualizarPerfilRequest req) {
+        Integer authId = obtenerIdAutenticado();
+        if (authId == null) {
+            throw new BusinessException("No hay una sesión de usuario activa.");
+        }
+        User user = userRepository.findById(authId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", authId));
+
+        if (!user.getEmail().equalsIgnoreCase(req.getEmail().trim())
+                && userRepository.findByEmail(req.getEmail().trim()).isPresent()) {
+            throw new BusinessException("El correo ya está registrado por otro usuario.");
+        }
+
+        user.setFirstName(req.getFirstName().trim());
+        user.setLastName(req.getLastName().trim());
+        user.setEmail(req.getEmail().trim());
+        user.setPhone(req.getPhone() != null ? req.getPhone().trim() : null);
+
+        if (req.getNewPassword() != null && !req.getNewPassword().isBlank()) {
+            if (req.getCurrentPassword() == null || req.getCurrentPassword().isBlank()) {
+                throw new BusinessException("Debe ingresar la contraseña actual para actualizar la contraseña.");
+            }
+            if (!passwordEncoder.matches(req.getCurrentPassword(), user.getPasswordHash())) {
+                throw new BusinessException("La contraseña actual es incorrecta.");
+            }
+            user.setPasswordHash(passwordEncoder.encode(req.getNewPassword()));
+        }
+
+        User updated = userRepository.save(user);
+        return UserMapper.toResponse(updated);
     }
 
     /** HU01 — Alta de usuario (R1). Crea los UserRole con auditoría. */
@@ -196,5 +243,19 @@ public class UserService {
                 })
                 .collect(Collectors.toSet());
         return new HashSet<>(roleRepository.findByNameIn(rolesEnum));
+    }
+
+    /** HU06 — Resumen de usuarios para el dashboard (R1): totales por estado y por rol. */
+    public ResumenUsuarioResponse resumen() {
+        long total = userRepository.count();
+        Map<String, Long> porEstado = new LinkedHashMap<>();
+        for (UserStatus s : UserStatus.values()) {
+            porEstado.put(s.name(), userRepository.countByStatus(s));
+        }
+        Map<String, Long> porRol = new LinkedHashMap<>();
+        for (Rol r : Rol.values()) {
+            porRol.put(r.name(), userRoleRepository.countByRole_Name(r));
+        }
+        return ResumenUsuarioResponse.builder().total(total).porEstado(porEstado).porRol(porRol).build();
     }
 }

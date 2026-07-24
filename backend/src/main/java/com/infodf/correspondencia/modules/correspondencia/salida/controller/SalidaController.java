@@ -7,6 +7,7 @@ import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.En
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.ResumenSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.service.SalidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -50,6 +51,20 @@ public class SalidaController {
     @GetMapping("/bandeja")
     public ResponseEntity<List<SalidaBandejaItemResponse>> bandeja() {
         return ResponseEntity.ok(salidaService.bandeja());
+    }
+
+    /** HU06 — Resumen global de salida por estado (dashboard). */
+    @GetMapping("/resumen")
+    @PreAuthorize("hasAnyRole('R1','R2','R3','R4')")
+    public ResponseEntity<ResumenSalidaResponse> resumen() {
+        return ResponseEntity.ok(salidaService.resumen());
+    }
+
+    /** HU06 — Resumen de salida del R5 por estado (dashboard, filtrado por sus áreas). */
+    @GetMapping("/mi-resumen")
+    @PreAuthorize("hasRole('R5')")
+    public ResponseEntity<ResumenSalidaResponse> miResumen() {
+        return ResponseEntity.ok(salidaService.miResumen());
     }
 
     /** HU10 — Asignar mensajero interno (R3 Supervisor UC). PENDIENTE -> EN_RUTA. */

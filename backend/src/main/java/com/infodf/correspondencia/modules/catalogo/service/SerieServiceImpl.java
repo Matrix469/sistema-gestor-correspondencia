@@ -2,6 +2,7 @@ package com.infodf.correspondencia.modules.catalogo.service;
 
 import com.infodf.correspondencia.modules.catalogo.dto.request.SerieRequest;
 import com.infodf.correspondencia.modules.catalogo.dto.request.SubserieRequest;
+import com.infodf.correspondencia.modules.catalogo.dto.response.ResumenCatalogoResponse;
 import com.infodf.correspondencia.modules.catalogo.dto.response.SerieResponse;
 import com.infodf.correspondencia.modules.catalogo.dto.response.SubserieResponse;
 import com.infodf.correspondencia.modules.catalogo.mapper.SerieMapper;
@@ -109,6 +110,18 @@ public class SerieServiceImpl implements SerieService {
         Subserie subserie = SubserieMapper.toEntity(request);
         subserie.setSerie(serie);
         return SubserieMapper.toResponse(subserieRepository.save(subserie));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResumenCatalogoResponse resumen() {
+        return ResumenCatalogoResponse.builder()
+                .seriesTotal(serieRepository.count())
+                .seriesActivas(serieRepository.countByActivaTrue())
+                .subseriesTotal(subserieRepository.count())
+                .subseriesActivas(subserieRepository.countByActivaTrue())
+                .areasTotal(areaRepository.count())
+                .build();
     }
 
     private Serie findSerie(Integer id) {

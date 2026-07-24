@@ -36,9 +36,9 @@ public class AcuseController {
         return ResponseEntity.ok(acuseService.recibir(request));
     }
 
-    /** HU12 (Paso 7, opcional) — Entregar el acuse al área remitente (R4/R5). ACUSE_RECIBIDO → CICLO_CERRADO. */
+    /** HU12 (Paso 7, opcional) — Entregar el acuse al área remitente (R4). ACUSE_RECIBIDO → CICLO_CERRADO. */
     @PostMapping("/{id}/entrega-area")
-    @PreAuthorize("hasAnyRole('R4','R5')")
+    @PreAuthorize("hasRole('R4')")
     public ResponseEntity<EntregaAcuseAreaResponse> registrarEntregaArea(@PathVariable Long id,
                                                                          @RequestBody(required = false) EntregaAcuseAreaRequest request) {
         return ResponseEntity.ok(acuseService.registrarEntregaArea(id, request));

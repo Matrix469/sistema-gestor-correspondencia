@@ -38,6 +38,14 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
+  /** PUT /users/me → actualiza perfil/contraseña del usuario en sesión y actualiza el estado local. */
+  const updateProfile = useCallback(async (profileData) => {
+    const { data } = await apiClient.put('/users/me', profileData)
+    localStorage.setItem(USER_KEY, JSON.stringify(data))
+    setUser(data)
+    return data
+  }, [])
+
   /** ¿El usuario actual tiene el rol indicado? (utilidad para el menú por rol). */
   const hasRole = useCallback(
     (codigo) => Boolean(user?.roles?.some((r) => r.codigo === codigo)),
@@ -45,7 +53,7 @@ export function AuthProvider({ children }) {
   )
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, hasRole }}>
+    <AuthContext.Provider value={{ user, login, logout, updateProfile, hasRole }}>
       {children}
     </AuthContext.Provider>
   )

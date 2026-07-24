@@ -28,7 +28,10 @@ Autorización backend con `@PreAuthorize("hasRole('Rx')")`. Defensa en profundid
 | GET | `/api/catalogo/areas`, `/{id}` | Autenticado |
 | POST/PUT/DELETE | `/api/catalogo/areas/**` | R1, R2 |
 | POST | `/api/correspondencia/entrada` | R4 |
-| GET | `/api/correspondencia/entrada/bandeja` | Autenticado |
+| GET | `/api/correspondencia/entrada/bandeja` | R3, R4 |
+| GET | `/api/correspondencia/entrada/mi-bandeja` | R5 |
+| POST | `/api/correspondencia/entrada/{id}/notificar` | R3, R4 |
+| POST | `/api/correspondencia/entrada/{id}/recepcion` | R5 |
 | POST | `/api/correspondencia/salida` | R4, R5 |
 | GET | `/api/correspondencia/salida/{id}`, `/salida/bandeja` | Autenticado |
 | POST | `/api/correspondencia/salida/{id}/ruta`, `/{id}/paqueteria` | R3 |
@@ -37,31 +40,33 @@ Autorización backend con `@PreAuthorize("hasRole('Rx')")`. Defensa en profundid
 | POST | `/api/correspondencia/devolucion` | R3, R4 |
 | GET | `/api/correspondencia/devolucion/{id}` | Autenticado |
 
-> Los `GET` de correspondencia (detalle y bandejas) no llevan `@PreAuthorize`: cualquier autenticado los consulta. La escritura (`POST`) sí está restringida por rol.
+> Los `GET` de detalle (`/{id}`) no llevan `@PreAuthorize`: cualquier autenticado los consulta. Las bandejas sí se restringen: `/entrada/bandeja` (R3, R4 — global UC) y `/entrada/mi-bandeja` (R5 — filtrada por las áreas del usuario). La escritura (`POST`) siempre está restringida por rol.
 
 ## Endpoints por Historia de Usuario (implementados)
 
-| HU | Endpoint(s) | Rol(es) | Transición de estado (salida) |
+| HU | Endpoint(s) | Rol(es) | Transición de estado |
 |---|---|---|---|
-| HU08 | `POST /entrada`, `GET /entrada/bandeja` | R4 | — (registro de entrada) |
+| HU08 | `POST /entrada` | R4 | crea la entrada en `REGISTRADA` |
+| HU11 | `GET /entrada/bandeja`, `POST /entrada/{id}/notificar` | R3, R4 | `REGISTRADA` → `NOTIFICADA` (notifica al área) |
+| HU11 | `GET /entrada/mi-bandeja`, `POST /entrada/{id}/recepcion` | R5 | `NOTIFICADA` → `RECOGIDA` (recepción en el área) |
 | HU09 | `POST /salida`, `GET /salida/{id}`, `GET /salida/bandeja` | R4, R5 | crea la salida en `PENDIENTE` |
 | HU10 | `POST /salida/{id}/ruta`, `POST /salida/{id}/paqueteria` | R3 | `PENDIENTE` → `EN_RUTA` |
 | HU12 | `POST /acuse`, `GET /acuse/{id}` | R4 | `EN_RUTA`/`ENTREGADO` → `ACUSE_RECIBIDO` |
 | HU13 | `POST /devolucion`, `GET /devolucion/{id}` | R3, R4 | `EN_RUTA`/`ENTREGADO` → `NO_ENTREGADO` |
 
 Estados de `correspondencia_salida`: `PENDIENTE`, `EN_RUTA`, `ENTREGADO`, `ACUSE_RECIBIDO`, `CICLO_CERRADO`, `NO_ENTREGADO`.
+Estados de `correspondencia_entrada`: `REGISTRADA`, `NOTIFICADA`, `RECOGIDA`, `EN_TRAMITE`, `CERRADA`.
 
 ## Proyección (HU no implementadas)
 | HU | Endpoint base | Rol(es) |
 |---|---|---|
 | HU05 | `PUT /api/users/{id}/roles` | R1 |
-| HU11 | consulta de bandeja por personal de área | R5 |
 | HU03 | `/api/auth/recuperar-password`, `/restablecer-password` | Público |
 
 ## Frontend (guards)
 - `ProtectedRoute`: requiere sesión; si no, redirige a `/login`.
-- `RequireRole`: restringe por rol. Aplicado a `/catalogo` → **R1, R2**.
-- `Inicio`: redirige al usuario a su primera sección accesible según rol (base HU06).
+- `RequireRole`: restringe por rol. `/catalogo` → **R1, R2**; `/usuarios` → **R1**; `/entrada` → **R3, R4**; `/mi-bandeja` → **R5**; `/salida` → **R3, R4, R5**; `/acuse`, `/devolucion` → **R4**.
+- `Inicio`: redirige a la primera sección accesible según rol (R5 → `/mi-bandeja`, R4 → `/entrada`, R3 → `/salida`, R1/R2 → `/catalogo`).
 
 ## Reglas
 - R1 puede todo lo administrativo (usuarios, roles, logs).

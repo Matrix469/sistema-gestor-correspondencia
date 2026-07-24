@@ -5,6 +5,8 @@ import Field from '../../../shared/components/ui/Field'
 import Switch from '../../../shared/components/ui/Switch'
 import StatusBadge from '../../../shared/components/ui/StatusBadge'
 import SuccessModal from '../../../shared/components/ui/SuccessModal'
+import ConfirmDialog from '../../../shared/components/ConfirmDialog'
+import { useAuth } from '../../../shared/hooks/useAuth'
 
 // Estados de correspondencia_entrada (CHECK de la BD).
 const ESTADOS = {
@@ -30,6 +32,10 @@ export default function EntradaPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [successData, setSuccessData] = useState(null)
+  const [notificarTarget, setNotificarTarget] = useState(null)
+  const [notificarLoading, setNotificarLoading] = useState(false)
+  const { hasRole } = useAuth()
+  const puedeNotificar = hasRole('R3') || hasRole('R4')
 
   // Form fields
   const [tipoDocumento, setTipoDocumento] = useState('OFICIO')
@@ -108,6 +114,21 @@ export default function EntradaPage() {
       fetchData()
     } catch (err) {
       setError(err.response?.data?.message || 'Error al registrar la correspondencia de entrada.')
+    }
+  }
+
+  const handleNotificar = async () => {
+    if (!notificarTarget) return
+    setNotificarLoading(true)
+    try {
+      await apiClient.post(`/correspondencia/entrada/${notificarTarget.id}/notificar`, {})
+      setNotificarTarget(null)
+      fetchData()
+    } catch (err) {
+      setError(err.response?.data?.message || 'Error al notificar al área.')
+      setNotificarTarget(null)
+    } finally {
+      setNotificarLoading(false)
     }
   }
 
@@ -219,12 +240,15 @@ export default function EntradaPage() {
                       {item.fechaRecepcion ? new Date(item.fechaRecepcion).toLocaleDateString('es-MX') : '—'}
                     </td>
                     <td className="px-5 py-3.5">
-                      <button
-                        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-                        style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '14px', fontVariationSettings: '"FILL" 1' }}>check_circle</span>
-                        Confirmar
-                      </button>
+                      {item.estado === 'REGISTRADA' && puedeNotificar && (
+                        <button
+                          onClick={() => setNotificarTarget(item)}
+                          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                          style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: '14px', fontVariationSettings: '"FILL" 1' }}>campaign</span>
+                          Notificar
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -253,11 +277,14 @@ export default function EntradaPage() {
                     style={{ backgroundColor: 'var(--color-surface-container-high)', color: 'var(--color-secondary)' }}>
                     {item.areaDestinatariaNombre}
                   </span>
-                  <button className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg"
-                    style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: '12px', fontVariationSettings: '"FILL" 1' }}>check_circle</span>
-                    Confirmar
-                  </button>
+                  {item.estado === 'REGISTRADA' && puedeNotificar && (
+                    <button onClick={() => setNotificarTarget(item)}
+                      className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg"
+                      style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+                      <span className="material-symbols-outlined" style={{ fontSize: '12px', fontVariationSettings: '"FILL" 1' }}>campaign</span>
+                      Notificar
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -498,7 +525,7 @@ export default function EntradaPage() {
         <div className="flex gap-2">
           {[
             { key: 'bandeja', label: 'Bandeja', icon: 'inbox' },
-            { key: 'registrar', label: 'Nueva Entrada', icon: 'app_registration' }
+            ...(hasRole('R4') ? [{ key: 'registrar', label: 'Nueva Entrada', icon: 'app_registration' }] : [])
           ].map(v => (
             <button key={v.key}
               onClick={() => { setActiveView(v.key); setError('') }}
@@ -553,6 +580,18 @@ export default function EntradaPage() {
           onClose={() => { setSuccessData(null); setActiveView('bandeja') }}
         />
       )}
+
+      {/* HU11 — Confirmar notificación al área (R3/R4) */}
+      <ConfirmDialog
+        open={!!notificarTarget}
+        title="Notificar al área"
+        icon="campaign"
+        message={notificarTarget ? (<>¿Notificar <strong>{notificarTarget.folio}</strong> al área <strong>{notificarTarget.areaDestinatariaNombre}</strong>? Pasará a "Notificada" y aparecerá en la bandeja del área.</>) : ''}
+        confirmText="Notificar"
+        loading={notificarLoading}
+        onConfirm={handleNotificar}
+        onCancel={() => { if (!notificarLoading) setNotificarTarget(null) }}
+      />
     </div>
   )
 }

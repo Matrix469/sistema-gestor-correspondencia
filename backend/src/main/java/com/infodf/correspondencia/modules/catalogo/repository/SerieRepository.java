@@ -15,4 +15,7 @@ public interface SerieRepository extends JpaRepository<Serie, Integer> {
     /** Lista series trayendo el área en una sola consulta (evita N+1). */
     @Query("SELECT s FROM Serie s LEFT JOIN FETCH s.area")
     List<Serie> findAllWithArea();
+
+    /** HU06 — Conteo de series activas (dashboard). */
+    long countByActivaTrue();
 }
