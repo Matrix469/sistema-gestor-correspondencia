@@ -5,6 +5,7 @@ import com.infodf.correspondencia.modules.correspondencia.devolucion.dto.respons
 import com.infodf.correspondencia.modules.correspondencia.devolucion.service.DevolucionService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +27,9 @@ public class DevolucionController {
         this.devolucionService = devolucionService;
     }
 
+    /** HU13 — Registrar devolución / no entrega (R3 Supervisor UC, R4 Personal UC). */
     @PostMapping
+    @PreAuthorize("hasAnyRole('R3','R4')")
     public ResponseEntity<DevolucionResponse> registrar(@Valid @RequestBody DevolucionRequest request) {
         return ResponseEntity.ok(devolucionService.registrar(request));
     }

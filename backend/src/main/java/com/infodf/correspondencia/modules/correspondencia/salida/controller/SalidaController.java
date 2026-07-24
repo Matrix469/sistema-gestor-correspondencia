@@ -1,6 +1,10 @@
 package com.infodf.correspondencia.modules.correspondencia.salida.controller;
 
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.AsignacionMensajeroRequest;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroPaqueteriaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioPaqueteriaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.service.SalidaService;
@@ -46,5 +50,21 @@ public class SalidaController {
     @GetMapping("/bandeja")
     public ResponseEntity<List<SalidaBandejaItemResponse>> bandeja() {
         return ResponseEntity.ok(salidaService.bandeja());
+    }
+
+    /** HU10 — Asignar mensajero interno (R3 Supervisor UC). PENDIENTE -> EN_RUTA. */
+    @PostMapping("/{id}/ruta")
+    @PreAuthorize("hasRole('R3')")
+    public ResponseEntity<EnvioRutaResponse> asignarRuta(@PathVariable Long id,
+                                                         @Valid @RequestBody AsignacionMensajeroRequest request) {
+        return ResponseEntity.ok(salidaService.asignarRuta(id, request));
+    }
+
+    /** HU10 — Registrar guia de paqueteria (R3 Supervisor UC). PENDIENTE -> EN_RUTA. */
+    @PostMapping("/{id}/paqueteria")
+    @PreAuthorize("hasRole('R3')")
+    public ResponseEntity<EnvioPaqueteriaResponse> registrarPaqueteria(@PathVariable Long id,
+                                                                       @Valid @RequestBody RegistroPaqueteriaRequest request) {
+        return ResponseEntity.ok(salidaService.registrarPaqueteria(id, request));
     }
 }

@@ -5,6 +5,7 @@ import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.Acu
 import com.infodf.correspondencia.modules.correspondencia.acuse.service.AcuseService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +27,9 @@ public class AcuseController {
         this.acuseService = acuseService;
     }
 
+    /** HU12 — Registrar acuse de recibo (R4 Personal UC). */
     @PostMapping
+    @PreAuthorize("hasRole('R4')")
     public ResponseEntity<AcuseStatusResponse> recibir(@Valid @RequestBody RecibirAcuseRequest request) {
         return ResponseEntity.ok(acuseService.recibir(request));
     }
