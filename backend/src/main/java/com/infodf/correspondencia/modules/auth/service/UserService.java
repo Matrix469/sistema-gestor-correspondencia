@@ -5,16 +5,23 @@ import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.mapper.UserMapper;
 import com.infodf.correspondencia.modules.auth.model.Role;
 import com.infodf.correspondencia.modules.auth.model.User;
+import com.infodf.correspondencia.modules.auth.model.UserRole;
 import com.infodf.correspondencia.modules.auth.repository.RoleRepository;
 import com.infodf.correspondencia.modules.auth.repository.UserRepository;
+import com.infodf.correspondencia.modules.auth.repository.UserRoleRepository;
 import com.infodf.correspondencia.shared.enums.Rol;
 import com.infodf.correspondencia.shared.enums.UserStatus;
 import com.infodf.correspondencia.shared.exception.BusinessException;
 import com.infodf.correspondencia.shared.exception.ResourceNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,13 +33,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
                        RoleRepository roleRepository,
+                       UserRoleRepository userRoleRepository,
                        PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
+        this.userRoleRepository = userRoleRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -48,7 +58,7 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario", id));
     }
 
-    /** HU01 — Alta de usuario. El acceso está restringido a R1 con @PreAuthorize en el controller. */
+    /** HU01 — Alta de usuario (R1). Crea los UserRole con auditoría. */
     @Transactional
     public UserResponse crear(RegistroUsuarioRequest req) {
         String username = normalizarUsername(req.getUsername());
@@ -74,10 +84,94 @@ public class UserService {
                 .phone(req.getPhone())
                 .status(UserStatus.ACTIVE)
                 .failedAttempts(0)
-                .roles(roles)
+                .userRoles(new ArrayList<>())
                 .build();
+        User saved = userRepository.save(user); // IDENTITY genera el id
 
+        Integer assignedById = obtenerIdAutenticado();
+        LocalDateTime ahora = LocalDateTime.now();
+        roles.forEach(r -> saved.getUserRoles().add(
+                UserRole.builder()
+                        .user(saved)
+                        .role(r)
+                        .assignedAt(ahora)
+                        .assignedById(assignedById)
+                        .build()));
+        userRepository.save(saved); // cascade inserta los UserRole
+
+        return UserMapper.toResponse(saved);
+    }
+
+    /** HU05 — Reemplaza los roles de un usuario (R1). */
+    @Transactional
+    public UserResponse asignarRoles(Integer userId, List<String> codigos, Integer assignedById) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", userId));
+
+        Set<Role> nuevosRoles = resolverRoles(codigos);
+        if (nuevosRoles.isEmpty()) {
+            throw new BusinessException("Debe asignar al menos un rol válido");
+        }
+
+        // ── Lockout: no dejar al sistema sin Administradores (R1) ──
+        Set<Rol> actuales = user.getRoles().stream().map(Role::getName).collect(Collectors.toSet());
+        Set<Rol> nuevos = nuevosRoles.stream().map(Role::getName).collect(Collectors.toSet());
+        if (actuales.contains(Rol.R1) && !nuevos.contains(Rol.R1)
+                && userRoleRepository.countByRole_Name(Rol.R1) <= 1) {
+            throw new BusinessException(
+                    "No se puede revocar el rol de Administrador (R1): es el último administrador del sistema.");
+        }
+
+        // ── Reemplazo limpio: DELETE y INSERT en flushes separados para evitar
+        //    conflicto de PK compuesta (user_id, role_id) al reasignar el mismo rol. ──
+        user.getUserRoles().clear();
+        userRepository.flush();
+
+        Integer byId = assignedById;
+        LocalDateTime ahora = LocalDateTime.now();
+        nuevosRoles.forEach(r -> user.getUserRoles().add(
+                UserRole.builder()
+                        .user(user)
+                        .role(r)
+                        .assignedAt(ahora)
+                        .assignedById(byId)
+                        .build()));
+        userRepository.save(user); // cascade inserta los UserRole nuevos
+
+        return UserMapper.toResponse(user);
+    }
+
+    /** HU05 — Cambia el estado (activo/inactivo) de un usuario (soft-delete). */
+    @Transactional
+    public UserResponse cambiarEstado(Integer userId, UserStatus nuevoStatus) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", userId));
+
+        if (nuevoStatus != UserStatus.ACTIVE && nuevoStatus != UserStatus.INACTIVE) {
+            throw new BusinessException("Solo se permite cambiar a ACTIVE o INACTIVE.");
+        }
+
+        // Lockout: no deshabilitar al último Administrador (R1).
+        if (nuevoStatus == UserStatus.INACTIVE
+                && user.getRoles().stream().anyMatch(r -> r.getName() == Rol.R1)
+                && userRoleRepository.countByRole_Name(Rol.R1) <= 1) {
+            throw new BusinessException(
+                    "No se puede deshabilitar al último Administrador (R1) del sistema.");
+        }
+
+        user.setStatus(nuevoStatus);
         return UserMapper.toResponse(userRepository.save(user));
+    }
+
+    /** Id del usuario autenticado (para assigned_by). Null si no hay sesión. */
+    public Integer obtenerIdAutenticado() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof UserDetails ud)) {
+            return null;
+        }
+        return userRepository.findByUsername(ud.getUsername())
+                .map(User::getId)
+                .orElse(null);
     }
 
     /** Minúsculas, espacios → '_', sin caracteres especiales (cumple el CHECK de la BD). */

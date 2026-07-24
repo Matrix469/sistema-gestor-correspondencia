@@ -13,12 +13,15 @@ public class UserMapper {
         if (user == null) {
             return null;
         }
-        List<RolResponse> roles = user.getRoles() == null
+        List<RolResponse> roles = user.getUserRoles() == null
                 ? Collections.emptyList()
-                : user.getRoles().stream()
-                        .map(r -> RolResponse.builder()
-                                .codigo(r.getName().name())
-                                .descripcion(r.getName().getDescripcion())
+                : user.getUserRoles().stream()
+                        .filter(ur -> ur.getRole() != null)
+                        .map(ur -> RolResponse.builder()
+                                .codigo(ur.getRole().getName().name())
+                                .descripcion(ur.getRole().getName().getDescripcion())
+                                .assignedAt(ur.getAssignedAt() == null ? null : ur.getAssignedAt().toString())
+                                .assignedById(ur.getAssignedById())
                                 .build())
                         .toList();
 

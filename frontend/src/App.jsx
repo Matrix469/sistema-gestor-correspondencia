@@ -5,6 +5,7 @@ import RequireRole from './shared/components/RequireRole'
 import { useAuth } from './shared/hooks/useAuth'
 import Login from './modules/auth/Login'
 import CatalogoPage from './modules/catalogo'
+import UsuariosPage from './modules/usuarios'
 import EntradaPage from './modules/correspondencia/entrada'
 import SalidaPage from './modules/correspondencia/salida'
 import AcusePage from './modules/correspondencia/acuse'
@@ -33,6 +34,11 @@ function App() {
           <Route path="catalogo" element={
             <RequireRole roles={['R1', 'R2']}>
               <CatalogoPage />
+            </RequireRole>
+          } />
+          <Route path="usuarios" element={
+            <RequireRole roles={['R1']}>
+              <UsuariosPage />
             </RequireRole>
           } />
           <Route path="entrada" element={

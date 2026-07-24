@@ -27,6 +27,12 @@ export default function Layout() {
       show: hasRole('R1') || hasRole('R2')
     },
     {
+      label: 'Usuarios',
+      path: '/usuarios',
+      icon: 'manage_accounts',
+      show: hasRole('R1')
+    },
+    {
       label: 'Entrada',
       path: '/entrada',
       icon: 'inbox',
@@ -52,13 +58,15 @@ export default function Layout() {
     }
   ]
 
+  const ROL_LABELS = {
+    R1: 'Administrador', R2: 'Coordinador', R3: 'Supervisor UC',
+    R4: 'Personal UC', R5: 'Personal de Área',
+  }
   const getRoleBadgeLabel = () => {
-    if (hasRole('R1')) return 'Administrador'
-    if (hasRole('R2')) return 'Coordinador de Archivos'
-    if (hasRole('R3')) return 'Supervisor UC'
-    if (hasRole('R4')) return 'Personal UC'
-    if (hasRole('R5')) return 'Personal de Área'
-    return 'Usuario'
+    const roles = user?.roles || []
+    if (roles.length === 0) return 'Usuario'
+    const labels = roles.map((r) => ROL_LABELS[r.codigo] || r.codigo)
+    return labels.length > 2 ? `${labels[0]} +${labels.length - 1}` : labels.join(' · ')
   }
 
   // Etiqueta de la página activa (para TopNavBar)

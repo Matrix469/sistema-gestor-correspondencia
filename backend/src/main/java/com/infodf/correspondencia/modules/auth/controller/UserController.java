@@ -1,5 +1,7 @@
 package com.infodf.correspondencia.modules.auth.controller;
 
+import com.infodf.correspondencia.modules.auth.dto.request.ActualizarRolesRequest;
+import com.infodf.correspondencia.modules.auth.dto.request.CambiarEstadoRequest;
 import com.infodf.correspondencia.modules.auth.dto.request.RegistroUsuarioRequest;
 import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.service.UserService;
@@ -8,8 +10,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,5 +47,22 @@ public class UserController {
     @PreAuthorize("hasRole('R1')")
     public ResponseEntity<UserResponse> crear(@Valid @RequestBody RegistroUsuarioRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.crear(request));
+    }
+
+    /** HU05 — Asignación/modificación de roles (solo Administrador R1). */
+    @PutMapping("/{id}/roles")
+    @PreAuthorize("hasRole('R1')")
+    public ResponseEntity<UserResponse> asignarRoles(@PathVariable Integer id,
+                                                     @Valid @RequestBody ActualizarRolesRequest request) {
+        Integer assignedById = userService.obtenerIdAutenticado();
+        return ResponseEntity.ok(userService.asignarRoles(id, request.getRoles(), assignedById));
+    }
+
+    /** HU05 — Habilitar/deshabilitar usuario (soft-delete, solo Administrador R1). */
+    @PatchMapping("/{id}/estado")
+    @PreAuthorize("hasRole('R1')")
+    public ResponseEntity<UserResponse> cambiarEstado(@PathVariable Integer id,
+                                                      @Valid @RequestBody CambiarEstadoRequest request) {
+        return ResponseEntity.ok(userService.cambiarEstado(id, request.getStatus()));
     }
 }
