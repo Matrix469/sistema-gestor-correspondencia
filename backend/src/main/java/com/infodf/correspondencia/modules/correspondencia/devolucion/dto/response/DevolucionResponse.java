@@ -1,6 +1,5 @@
 package com.infodf.correspondencia.modules.correspondencia.devolucion.dto.response;
 
-import com.infodf.correspondencia.shared.enums.MotivoNoEntrega;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,8 +12,9 @@ import java.time.LocalDateTime;
 public class DevolucionResponse {
 
     private Long id;
-    private Long correspondenciaId;
-    private MotivoNoEntrega motivo;
-    private String motivoTexto;
-    private LocalDateTime devueltaEn;
+    private Long correspondenciaSalidaId;
+    private String numeroControl;
+    private String motivo;
+    private String descripcion;
+    private LocalDateTime fechaDevolucion;
 }

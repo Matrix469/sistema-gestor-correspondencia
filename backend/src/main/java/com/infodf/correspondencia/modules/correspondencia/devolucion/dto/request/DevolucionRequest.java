@@ -1,17 +1,19 @@
 package com.infodf.correspondencia.modules.correspondencia.devolucion.dto.request;
 
-import com.infodf.correspondencia.shared.enums.MotivoNoEntrega;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class DevolucionRequest {
 
-    @NotNull(message = "La correspondencia es obligatoria")
-    private Long correspondenciaId;
+    @NotNull(message = "La correspondencia de salida es obligatoria")
+    private Long correspondenciaSalidaId;
 
-    @NotNull(message = "El motivo de no entrega es obligatorio")
-    private MotivoNoEntrega motivo;
+    /** Valores válidos: DESTINATARIO_AUSENTE | DIRECCION_INCORRECTA | RECHAZADO | NO_LOCALIZADO | OTRO. */
+    @NotBlank(message = "El motivo de no entrega es obligatorio")
+    private String motivo;
 
-    private String motivoTexto;
+    private String descripcion;
+    private String observaciones;
 }

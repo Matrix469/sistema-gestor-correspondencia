@@ -13,11 +13,13 @@ public class AcuseMapper {
             return null;
         }
         return AcuseRecibo.builder()
-                .correspondenciaId(request.getCorrespondenciaId())
-                .recibidoPor(request.getRecibidoPor())
-                .firmaHash(request.getFirmaHash())
-                .recibidoEn(LocalDateTime.now())
+                .fechaEntregaDestinatario(request.getFechaEntregaDestinatario())
+                .nombreQuienRecibio(request.getNombreQuienRecibio())
+                .firmaDigitalizadaUrl(request.getFirmaDigitalizadaUrl())
+                .observaciones(request.getObservaciones())
+                .fechaRecepcionAcuse(LocalDateTime.now())
                 .build();
+        // estado → default "RECIBIDO" del builder; correspondenciaSalida/usuarioRegistroId los resuelve el service.
     }
 
     public static AcuseStatusResponse toResponse(AcuseRecibo a) {
@@ -26,10 +28,12 @@ public class AcuseMapper {
         }
         return AcuseStatusResponse.builder()
                 .id(a.getId())
-                .correspondenciaId(a.getCorrespondenciaId())
-                .recibidoPor(a.getRecibidoPor())
-                .recibidoEn(a.getRecibidoEn())
-                .confirmado(a.getRecibidoEn() != null)
+                .correspondenciaSalidaId(a.getCorrespondenciaSalida() != null ? a.getCorrespondenciaSalida().getId() : null)
+                .numeroControl(a.getCorrespondenciaSalida() != null ? a.getCorrespondenciaSalida().getNumeroControl() : null)
+                .fechaRecepcionAcuse(a.getFechaRecepcionAcuse())
+                .fechaEntregaDestinatario(a.getFechaEntregaDestinatario())
+                .nombreQuienRecibio(a.getNombreQuienRecibio())
+                .estado(a.getEstado())
                 .build();
     }
 }

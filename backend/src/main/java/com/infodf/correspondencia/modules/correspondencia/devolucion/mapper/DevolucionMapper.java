@@ -13,11 +13,12 @@ public class DevolucionMapper {
             return null;
         }
         return Devolucion.builder()
-                .correspondenciaId(request.getCorrespondenciaId())
                 .motivo(request.getMotivo())
-                .motivoTexto(request.getMotivoTexto())
-                .devueltaEn(LocalDateTime.now())
+                .descripcion(request.getDescripcion())
+                .observaciones(request.getObservaciones())
+                .fechaDevolucion(LocalDateTime.now())
                 .build();
+        // correspondenciaSalida/usuarioRegistroId los resuelve el service.
     }
 
     public static DevolucionResponse toResponse(Devolucion d) {
@@ -26,10 +27,11 @@ public class DevolucionMapper {
         }
         return DevolucionResponse.builder()
                 .id(d.getId())
-                .correspondenciaId(d.getCorrespondenciaId())
+                .correspondenciaSalidaId(d.getCorrespondenciaSalida() != null ? d.getCorrespondenciaSalida().getId() : null)
+                .numeroControl(d.getCorrespondenciaSalida() != null ? d.getCorrespondenciaSalida().getNumeroControl() : null)
                 .motivo(d.getMotivo())
-                .motivoTexto(d.getMotivoTexto())
-                .devueltaEn(d.getDevueltaEn())
+                .descripcion(d.getDescripcion())
+                .fechaDevolucion(d.getFechaDevolucion())
                 .build();
     }
 }

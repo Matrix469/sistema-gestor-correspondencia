@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -12,8 +13,10 @@ import java.time.LocalDateTime;
 public class AcuseStatusResponse {
 
     private Long id;
-    private Long correspondenciaId;
-    private String recibidoPor;
-    private LocalDateTime recibidoEn;
-    private boolean confirmado;
+    private Long correspondenciaSalidaId;
+    private String numeroControl;
+    private LocalDateTime fechaRecepcionAcuse;
+    private LocalDate fechaEntregaDestinatario;
+    private String nombreQuienRecibio;
+    private String estado;
 }

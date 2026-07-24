@@ -12,8 +12,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Módulo de devoluciones / no entrega (HU13). Path singular alineado al resto del dominio.
+ * La restricción por rol (@PreAuthorize) se incorpora en la Fase 4.
+ */
 @RestController
-@RequestMapping("/api/correspondencia/devoluciones")
+@RequestMapping("/api/correspondencia/devolucion")
 public class DevolucionController {
 
     private final DevolucionService devolucionService;

@@ -5,6 +5,8 @@ import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.Acu
 import com.infodf.correspondencia.modules.correspondencia.acuse.mapper.AcuseMapper;
 import com.infodf.correspondencia.modules.correspondencia.acuse.model.AcuseRecibo;
 import com.infodf.correspondencia.modules.correspondencia.acuse.repository.AcuseRepository;
+import com.infodf.correspondencia.modules.correspondencia.salida.model.CorrespondenciaSalida;
+import com.infodf.correspondencia.modules.correspondencia.salida.repository.SalidaRepository;
 import com.infodf.correspondencia.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,15 +16,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class AcuseServiceImpl implements AcuseService {
 
     private final AcuseRepository acuseRepository;
+    private final SalidaRepository salidaRepository;
 
-    public AcuseServiceImpl(AcuseRepository acuseRepository) {
+    public AcuseServiceImpl(AcuseRepository acuseRepository, SalidaRepository salidaRepository) {
         this.acuseRepository = acuseRepository;
+        this.salidaRepository = salidaRepository;
     }
 
     @Override
     public AcuseStatusResponse recibir(RecibirAcuseRequest request) {
-        AcuseRecibo guardado = acuseRepository.save(AcuseMapper.toEntity(request));
-        return AcuseMapper.toResponse(guardado);
+        CorrespondenciaSalida salida = salidaRepository.findById(request.getCorrespondenciaSalidaId())
+                .orElseThrow(() -> new ResourceNotFoundException("Correspondencia de salida",
+                        request.getCorrespondenciaSalidaId()));
+
+        AcuseRecibo acuse = AcuseMapper.toEntity(request);
+        acuse.setCorrespondenciaSalida(salida);
+        // La transición de estado (salida → ACUSE_RECIBIDO) y validaciones se incorporan en la Fase 3 (HU12).
+        return AcuseMapper.toResponse(acuseRepository.save(acuse));
     }
 
     @Override

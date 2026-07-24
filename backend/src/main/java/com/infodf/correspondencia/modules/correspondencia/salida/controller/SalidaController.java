@@ -1,8 +1,8 @@
 package com.infodf.correspondencia.modules.correspondencia.salida.controller;
 
-import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.AsignacionRutaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.service.SalidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -13,8 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
- * Módulo de correspondencia de salida. Absorbe la funcionalidad de envíos/rutas.
+ * Módulo de correspondencia de salida (HU09). Absorbe envíos/rutas (HU10, Fase 2).
+ * La restricción por rol (@PreAuthorize) se incorpora en la Fase 1.
  */
 @RestController
 @RequestMapping("/api/correspondencia/salida")
@@ -36,9 +39,8 @@ public class SalidaController {
         return ResponseEntity.ok(salidaService.obtenerPorId(id));
     }
 
-    @PostMapping("/envios/ruta")
-    public ResponseEntity<Void> asignarRuta(@Valid @RequestBody AsignacionRutaRequest request) {
-        salidaService.asignarRuta(request);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/bandeja")
+    public ResponseEntity<List<SalidaBandejaItemResponse>> bandeja() {
+        return ResponseEntity.ok(salidaService.bandeja());
     }
 }

@@ -12,8 +12,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Módulo de acuses de recibo (HU12). Path singular alineado al resto del dominio.
+ * La restricción por rol (@PreAuthorize) se incorpora en la Fase 3.
+ */
 @RestController
-@RequestMapping("/api/correspondencia/acuses")
+@RequestMapping("/api/correspondencia/acuse")
 public class AcuseController {
 
     private final AcuseService acuseService;

@@ -4,14 +4,19 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public class RecibirAcuseRequest {
 
-    @NotNull(message = "La correspondencia es obligatoria")
-    private Long correspondenciaId;
+    @NotNull(message = "La correspondencia de salida es obligatoria")
+    private Long correspondenciaSalidaId;
 
-    @NotBlank(message = "El receptor es obligatorio")
-    private String recibidoPor;
+    private LocalDate fechaEntregaDestinatario;
 
-    private String firmaHash;
+    @NotBlank(message = "El nombre de quien recibió es obligatorio")
+    private String nombreQuienRecibio;
+
+    private String firmaDigitalizadaUrl;
+    private String observaciones;
 }

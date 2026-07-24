@@ -2,8 +2,10 @@ package com.infodf.correspondencia.modules.correspondencia.salida.mapper;
 
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.model.CorrespondenciaSalida;
-import com.infodf.correspondencia.shared.enums.EstadoDocumento;
+
+import java.time.LocalDateTime;
 
 public class SalidaMapper {
 
@@ -13,11 +15,24 @@ public class SalidaMapper {
         }
         return CorrespondenciaSalida.builder()
                 .tipoDocumento(request.getTipoDocumento())
-                .destinatario(request.getDestinatario())
+                .destinatarioNombre(request.getDestinatarioNombre())
+                .destinatarioCargo(request.getDestinatarioCargo())
+                .destinatarioInstitucion(request.getDestinatarioInstitucion())
+                .destinatarioDomicilioCompleto(request.getDestinatarioDomicilioCompleto())
+                .destinatarioTelefono(request.getDestinatarioTelefono())
+                .destinatarioEmail(request.getDestinatarioEmail())
+                .numeroOficio(request.getNumeroOficio())
                 .asunto(request.getAsunto())
-                .areaOrigen(request.getAreaOrigen())
-                .estado(EstadoDocumento.REGISTRADO)
+                .numeroFojas(request.getNumeroFojas())
+                .anexosDescripcion(request.getAnexosDescripcion())
+                .paqueteSeparado(request.isPaqueteSeparado())
+                .urgente(request.isUrgente())
+                .urgenteJustificacion(request.getUrgenteJustificacion())
+                .fechaEnvioProgramado(request.getFechaEnvioProgramado())
+                .fechaRegistro(LocalDateTime.now())
                 .build();
+        // numeroControl → trigger trg_folio_salida; estado → default "PENDIENTE" del builder;
+        // areaRemitente/usuarioRegistroId los resuelve el service; createdAt/updatedAt → BD.
     }
 
     public static RegistroSalidaResponse toResponse(CorrespondenciaSalida s) {
@@ -26,13 +41,35 @@ public class SalidaMapper {
         }
         return RegistroSalidaResponse.builder()
                 .id(s.getId())
-                .folio(s.getFolio())
-                .tipoDocumento(s.getTipoDocumento())
-                .destinatario(s.getDestinatario())
-                .asunto(s.getAsunto())
-                .areaOrigen(s.getAreaOrigen())
+                .numeroControl(s.getNumeroControl())
                 .estado(s.getEstado())
-                .enviadaEn(s.getEnviadaEn())
+                .areaRemitenteId(s.getAreaRemitente() != null ? s.getAreaRemitente().getId() : null)
+                .areaRemitenteNombre(s.getAreaRemitente() != null ? s.getAreaRemitente().getNombre() : null)
+                .destinatarioNombre(s.getDestinatarioNombre())
+                .destinatarioInstitucion(s.getDestinatarioInstitucion())
+                .asunto(s.getAsunto())
+                .tipoDocumento(s.getTipoDocumento())
+                .urgente(s.isUrgente())
+                .viaDespacho(s.getViaDespacho())
+                .fechaRegistro(s.getFechaRegistro())
+                .build();
+    }
+
+    public static SalidaBandejaItemResponse toBandejaItem(CorrespondenciaSalida s) {
+        if (s == null) {
+            return null;
+        }
+        return SalidaBandejaItemResponse.builder()
+                .id(s.getId())
+                .numeroControl(s.getNumeroControl())
+                .destinatarioNombre(s.getDestinatarioNombre())
+                .destinatarioInstitucion(s.getDestinatarioInstitucion())
+                .asunto(s.getAsunto())
+                .areaRemitenteNombre(s.getAreaRemitente() != null ? s.getAreaRemitente().getNombre() : null)
+                .estado(s.getEstado())
+                .viaDespacho(s.getViaDespacho())
+                .urgente(s.isUrgente())
+                .fechaRegistro(s.getFechaRegistro())
                 .build();
     }
 }

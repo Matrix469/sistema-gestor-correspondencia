@@ -1,8 +1,10 @@
 package com.infodf.correspondencia.modules.correspondencia.salida.service;
 
-import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.AsignacionRutaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
+
+import java.util.List;
 
 public interface SalidaService {
 
@@ -10,6 +12,5 @@ public interface SalidaService {
 
     RegistroSalidaResponse obtenerPorId(Long id);
 
-    // Envíos/rutas (módulo envio integrado aquí).
-    void asignarRuta(AsignacionRutaRequest request);
+    List<SalidaBandejaItemResponse> bandeja();
 }
