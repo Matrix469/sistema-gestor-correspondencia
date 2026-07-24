@@ -39,20 +39,20 @@ public class AreaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<AreaResponse> crear(@Valid @RequestBody AreaRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(areaService.crear(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<AreaResponse> actualizar(@PathVariable Long id,
                                                    @Valid @RequestBody AreaRequest request) {
         return ResponseEntity.ok(areaService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         areaService.eliminar(id);
         return ResponseEntity.noContent().build();

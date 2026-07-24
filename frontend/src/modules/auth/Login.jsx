@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../shared/hooks/useAuth'
 
-/** HU02-UI — Pantalla de inicio de sesión (diseño base Material Design 3). */
+/** HU02-UI — Pantalla de inicio de sesión. Diseño base institucional Material Design 3. */
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
@@ -13,7 +13,6 @@ export default function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Si ya hay sesión activa, redirige al inicio.
   if (user) return <Navigate to="/" replace />
 
   const handleSubmit = async (e) => {
@@ -32,119 +31,228 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-institutional-gradient flex flex-col items-center justify-between text-on-surface">
-      <main className="flex-grow flex items-center justify-center w-full p-4 md:p-6">
-        {/* Login Card */}
-        <div className="bg-surface-container-lowest w-full max-w-md rounded-lg shadow-tonal border border-surface-variant p-6 md:p-8 flex flex-col gap-6">
-          {/* Header */}
-          <div className="flex flex-col items-center gap-4 border-b border-surface-variant pb-4">
-            <div className="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center">
-              <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: '32px' }}>
+    <div
+      className="min-h-screen flex flex-col items-center justify-between"
+      style={{
+        background: 'linear-gradient(160deg, #f9f9fe 0%, #e8e8ec 55%, #d4e3ff 100%)',
+        color: 'var(--color-on-surface)'
+      }}
+    >
+      {/* ── Barra superior institucional ── */}
+      <div
+        className="w-full h-1"
+        style={{ background: 'linear-gradient(90deg, #002449 0%, #125faa 50%, #72adfe 100%)' }}
+      />
+
+      <main className="flex-grow flex items-center justify-center w-full px-4 py-10">
+        {/* ── Login Card ── */}
+        <div
+          className="w-full max-w-md flex flex-col"
+          style={{
+            backgroundColor: 'var(--color-surface-container-lowest)',
+            borderRadius: '12px',
+            border: '1px solid var(--color-outline-variant)',
+            boxShadow: '0 2px 8px rgba(0,36,73,0.07), 0 12px 40px rgba(0,36,73,0.09)',
+            overflow: 'hidden'
+          }}
+        >
+          {/* ── Cabecera ── */}
+          <div
+            className="flex flex-col items-center gap-4 px-8 py-7"
+            style={{
+              background: 'linear-gradient(180deg, #002449 0%, #0a3a6b 100%)',
+              color: '#ffffff'
+            }}
+          >
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: '32px', fontVariationSettings: '"FILL" 1', color: '#ffffff' }}
+              >
                 account_balance
               </span>
             </div>
-            <h1 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary text-center">
-              Sistema Gestor de Correspondencia
-            </h1>
+            <div className="text-center">
+              <h1 className="text-lg font-bold leading-snug" style={{ color: '#ffffff' }}>
+                Sistema Gestor de Correspondencia
+              </h1>
+              <p className="text-xs mt-1" style={{ color: '#a5c8ff' }}>
+                Acceso institucional — INFODF
+              </p>
+            </div>
           </div>
 
-          {/* Error message */}
-          {error && (
-            <div className="bg-error-container text-on-error-container rounded px-4 py-2 flex items-center gap-2">
-              <span className="material-symbols-outlined text-error">error</span>
-              <p className="font-body-md text-body-md">{error}</p>
-            </div>
-          )}
+          {/* ── Formulario ── */}
+          <div className="px-8 py-8 flex flex-col gap-5">
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Username */}
-            <div className="flex flex-col gap-1">
-              <label htmlFor="username" className="font-label-sm text-label-sm text-on-surface-variant">
-                Usuario
-              </label>
-              <div className="relative flex items-center w-full border border-surface-variant rounded bg-surface-container-lowest input-ring-transition overflow-hidden">
-                <div className="pl-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-outline">person</span>
-                </div>
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Ingresa tu usuario"
-                  className="w-full bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface py-2 px-3"
-                  required
-                  autoComplete="username"
-                />
+            {/* Mensaje de error */}
+            {error && (
+              <div
+                className="flex items-center gap-2 px-4 py-3 rounded-lg text-sm"
+                style={{
+                  backgroundColor: 'var(--color-error-container)',
+                  color: 'var(--color-on-error-container)'
+                }}
+              >
+                <span className="material-symbols-outlined shrink-0" style={{ fontSize: '18px', color: 'var(--color-error)' }}>
+                  error
+                </span>
+                <p>{error}</p>
               </div>
-            </div>
+            )}
 
-            {/* Password */}
-            <div className="flex flex-col gap-1">
-              <label htmlFor="password" className="font-label-sm text-label-sm text-on-surface-variant">
-                Contraseña
-              </label>
-              <div className="relative flex items-center w-full border border-surface-variant rounded bg-surface-container-lowest input-ring-transition overflow-hidden">
-                <div className="pl-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-outline">lock</span>
-                </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  id="password"
-                  name="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface py-2 px-3"
-                  required
-                  autoComplete="current-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="pr-4 pl-2 flex items-center justify-center text-outline hover:text-on-surface transition-colors focus:outline-none"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+              {/* Campo: Usuario */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="username"
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--color-on-surface-variant)' }}
                 >
-                  <span className="material-symbols-outlined">
-                    {showPassword ? 'visibility_off' : 'visibility'}
-                  </span>
-                </button>
+                  Usuario
+                </label>
+                <div
+                  className="flex items-center rounded-lg overflow-hidden transition-all duration-200 input-ring-transition"
+                  style={{
+                    border: '1px solid var(--color-outline-variant)',
+                    backgroundColor: 'var(--color-surface-container-lowest)'
+                  }}
+                >
+                  <div className="px-3 flex items-center justify-center">
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: '20px', color: 'var(--color-outline)' }}
+                    >
+                      person
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Ingresa tu usuario"
+                    className="flex-1 bg-transparent border-none outline-none py-2.5 pr-3 text-sm"
+                    style={{ color: 'var(--color-on-surface)' }}
+                    required
+                    autoComplete="username"
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Forgot password (reservado para HU03) */}
-            <div className="flex justify-end">
-              <a href="#" className="font-label-sm text-label-sm text-primary hover:text-secondary transition-colors underline-offset-4 hover:underline">
-                ¿Olvidaste tu contraseña?
-              </a>
-            </div>
+              {/* Campo: Contraseña */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="password"
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--color-on-surface-variant)' }}
+                >
+                  Contraseña
+                </label>
+                <div
+                  className="flex items-center rounded-lg overflow-hidden transition-all duration-200 input-ring-transition"
+                  style={{
+                    border: '1px solid var(--color-outline-variant)',
+                    backgroundColor: 'var(--color-surface-container-lowest)'
+                  }}
+                >
+                  <div className="px-3 flex items-center justify-center">
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: '20px', color: 'var(--color-outline)' }}
+                    >
+                      lock
+                    </span>
+                  </div>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    name="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm"
+                    style={{ color: 'var(--color-on-surface)' }}
+                    required
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="px-3 flex items-center justify-center transition-colors"
+                    style={{ color: 'var(--color-outline)' }}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+                      {showPassword ? 'visibility_off' : 'visibility'}
+                    </span>
+                  </button>
+                </div>
+              </div>
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-2 bg-primary-container text-on-primary font-headline-sm text-headline-sm py-2 px-4 rounded flex items-center justify-center gap-2 hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-secondary-container focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <span>{loading ? 'Ingresando...' : 'Iniciar Sesión'}</span>
-              <span className="material-symbols-outlined">login</span>
-            </button>
-          </form>
+              {/* ¿Olvidaste tu contraseña? */}
+              <div className="flex justify-end -mt-1">
+                <a
+                  href="#"
+                  className="text-xs font-medium transition-colors hover:underline underline-offset-4"
+                  style={{ color: 'var(--color-secondary)' }}
+                >
+                  ¿Olvidaste tu contraseña?
+                </a>
+              </div>
+
+              {/* Botón de ingreso */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex items-center justify-center gap-2 py-3 px-6 rounded-lg text-sm font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                style={{
+                  backgroundColor: 'var(--color-primary-container)',
+                  color: 'var(--color-on-primary)',
+                  boxShadow: loading ? 'none' : '0 2px 8px rgba(10,58,107,0.3)'
+                }}
+                onMouseEnter={(e) => { if (!loading) e.currentTarget.style.opacity = '0.9' }}
+                onMouseLeave={(e) => { e.currentTarget.style.opacity = '1' }}
+              >
+                {loading ? (
+                  <>
+                    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    <span>Ingresando...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Iniciar Sesión</span>
+                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>login</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-background w-full border-t border-outline-variant text-secondary font-body-md text-body-md">
-        <div className="w-full py-4 px-4 flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto gap-4">
-          <div className="text-on-surface-variant text-center md:text-left">
-            © 2024 Sistema Gestor de Correspondencia - Nombre de la Institución
-          </div>
-          <div className="flex items-center gap-4">
-            <a href="#" className="text-on-surface-variant hover:text-secondary transition-colors">Privacidad</a>
-            <a href="#" className="text-on-surface-variant hover:text-secondary transition-colors">Soporte</a>
-            <a href="#" className="text-on-surface-variant hover:text-secondary transition-colors">Términos</a>
-          </div>
+      {/* ── Footer ── */}
+      <footer
+        className="w-full py-5 px-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs"
+        style={{
+          color: 'var(--color-on-surface-variant)',
+          borderTop: '1px solid var(--color-outline-variant)',
+          backgroundColor: 'rgba(255,255,255,0.7)'
+        }}
+      >
+        <span>© 2025 Sistema Gestor de Correspondencia — INFODF</span>
+        <div className="flex items-center gap-5">
+          <a href="#" className="hover:underline underline-offset-4 transition-colors" style={{ color: 'var(--color-on-surface-variant)' }}>Privacidad</a>
+          <a href="#" className="hover:underline underline-offset-4 transition-colors" style={{ color: 'var(--color-on-surface-variant)' }}>Soporte</a>
+          <a href="#" className="hover:underline underline-offset-4 transition-colors" style={{ color: 'var(--color-on-surface-variant)' }}>Términos</a>
         </div>
       </footer>
     </div>

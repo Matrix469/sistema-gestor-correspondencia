@@ -1,6 +1,5 @@
 package com.infodf.correspondencia.modules.correspondencia.entrada.dto.response;
 
-import com.infodf.correspondencia.shared.enums.EstadoDocumento;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,8 +16,12 @@ public class BandejaItemResponse {
 
     private Long id;
     private String folio;
-    private String remitente;
+    private String remitenteNombre;
+    private String remitenteInstitucion;
     private String asunto;
-    private EstadoDocumento estado;
-    private LocalDateTime recibidoEn;
+    private String areaDestinatariaNombre;
+    private String estado;
+    private boolean urgente;
+    private boolean confidencial;
+    private LocalDateTime fechaRecepcion;
 }

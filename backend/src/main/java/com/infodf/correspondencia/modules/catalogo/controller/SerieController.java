@@ -43,20 +43,20 @@ public class SerieController {
 
     // Escritura: solo Coordinador de Archivos (R2) - HU07.
     @PostMapping
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<SerieResponse> crear(@Valid @RequestBody SerieRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(serieService.crear(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<SerieResponse> actualizar(@PathVariable Long id,
                                                     @Valid @RequestBody SerieRequest request) {
         return ResponseEntity.ok(serieService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         serieService.eliminar(id);
         return ResponseEntity.noContent().build();
@@ -70,7 +70,7 @@ public class SerieController {
     }
 
     @PostMapping("/{serieId}/subseries")
-    @PreAuthorize("hasRole('R2')")
+    @PreAuthorize("hasAnyRole('R1', 'R2')")
     public ResponseEntity<SubserieResponse> crearSubserie(@PathVariable Long serieId,
                                                           @Valid @RequestBody SubserieRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(serieService.crearSubserie(serieId, request));

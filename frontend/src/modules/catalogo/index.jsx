@@ -1,25 +1,56 @@
 import { useState, useEffect } from 'react'
 import apiClient from '../../shared/services/apiClient'
 
+/** Componente de input estilizado */
+function Field({ label, id, children }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider"
+        style={{ color: 'var(--color-on-surface-variant)' }}>
+        {label}
+      </label>
+      {children}
+    </div>
+  )
+}
+
+const inputStyle = {
+  width: '100%',
+  padding: '8px 12px',
+  fontSize: '14px',
+  lineHeight: '20px',
+  borderRadius: '6px',
+  border: '1px solid var(--color-outline-variant)',
+  backgroundColor: 'var(--color-surface-container-lowest)',
+  color: 'var(--color-on-surface)',
+  outline: 'none',
+  transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+}
+
+/** HU07 — Gestión de Catálogo: Series Documentales y Áreas Administrativas */
 export default function CatalogoPage() {
-  const [activeTab, setActiveTab] = useState('series') // 'series' | 'areas'
+  const [activeTab, setActiveTab] = useState('series')
   const [series, setSeries] = useState([])
   const [areas, setAreas] = useState([])
-
-  // Loading & Error States
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
 
-  // Form States - Series
+  // Form States — Series
   const [serieCode, setSerieCode] = useState('')
   const [serieName, setSerieName] = useState('')
   const [serieDesc, setSerieDesc] = useState('')
   const [serieAreaId, setSerieAreaId] = useState('')
 
-  // Form States - Areas
+  // Form States — Áreas
   const [areaCode, setAreaCode] = useState('')
   const [areaName, setAreaName] = useState('')
   const [areaParentId, setAreaParentId] = useState('')
+
+  const showSuccess = (msg) => {
+    setSuccessMsg(msg)
+    setTimeout(() => setSuccessMsg(''), 3500)
+  }
 
   const fetchData = async () => {
     setLoading(true)
@@ -27,36 +58,31 @@ export default function CatalogoPage() {
     try {
       const [seriesRes, areasRes] = await Promise.all([
         apiClient.get('/catalogo/series'),
-        apiClient.get('/catalogo/areas')
+        apiClient.get('/catalogo/areas'),
       ])
       setSeries(seriesRes.data || [])
       setAreas(areasRes.data || [])
-    } catch (err) {
-      setError('Error al cargar la información del catálogo. Revisa la conexión con el servidor.')
+    } catch {
+      setError('No se pudo conectar con el servidor. Verifica que el backend esté corriendo.')
     } finally {
       setLoading(false)
     }
   }
 
-  useEffect(() => {
-    fetchData()
-  }, [])
+  useEffect(() => { fetchData() }, [])
 
   const handleCreateSerie = async (e) => {
     e.preventDefault()
     setError('')
     try {
-      const payload = {
+      await apiClient.post('/catalogo/series', {
         codigo: serieCode,
         nombre: serieName,
         descripcion: serieDesc,
-        areaId: serieAreaId ? parseInt(serieAreaId, 10) : null
-      }
-      await apiClient.post('/catalogo/series', payload)
-      setSerieCode('')
-      setSerieName('')
-      setSerieDesc('')
-      setSerieAreaId('')
+        areaId: serieAreaId ? parseInt(serieAreaId, 10) : null,
+      })
+      setSerieCode(''); setSerieName(''); setSerieDesc(''); setSerieAreaId('')
+      showSuccess('Serie documental creada correctamente.')
       fetchData()
     } catch (err) {
       setError(err.response?.data?.message || 'Error al crear la serie documental.')
@@ -67,339 +93,371 @@ export default function CatalogoPage() {
     e.preventDefault()
     setError('')
     try {
-      const payload = {
+      await apiClient.post('/catalogo/areas', {
         codigo: areaCode,
         nombre: areaName,
-        parentAreaId: areaParentId ? parseInt(areaParentId, 10) : null
-      }
-      await apiClient.post('/catalogo/areas', payload)
-      setAreaCode('')
-      setAreaName('')
-      setAreaParentId('')
+        parentAreaId: areaParentId ? parseInt(areaParentId, 10) : null,
+      })
+      setAreaCode(''); setAreaName(''); setAreaParentId('')
+      showSuccess('Unidad administrativa creada correctamente.')
       fetchData()
     } catch (err) {
       setError(err.response?.data?.message || 'Error al crear la unidad administrativa.')
     }
   }
 
+  const tabs = [
+    { key: 'series', label: 'Series Documentales', icon: 'folder_open', count: series.length },
+    { key: 'areas', label: 'Áreas Administrativas', icon: 'corporate_fare', count: areas.length },
+  ]
+
   return (
-    <div className="flex flex-col gap-6 max-w-5xl mx-auto">
-      {/* Title Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-outline-variant pb-4">
+    <div className="flex flex-col gap-6">
+
+      {/* ── Encabezado de sección ── */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline-lg text-headline-lg text-primary">
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-primary)' }}>
             Clasificación Archivística y Estructura
-          </h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-1">
+          </h2>
+          <p className="text-sm mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>
             Gestione el Cuadro General de Clasificación (SIA) y el organigrama de áreas.
           </p>
         </div>
         <button
           onClick={fetchData}
-          className="flex items-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors duration-150"
+          disabled={loading}
+          className="flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full transition-colors disabled:opacity-50"
+          style={{
+            backgroundColor: 'var(--color-surface-container-high)',
+            color: 'var(--color-on-surface)',
+            border: '1px solid var(--color-outline-variant)'
+          }}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>refresh</span>
+          <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+            {loading ? 'hourglass_top' : 'refresh'}
+          </span>
           Actualizar
         </button>
       </div>
 
+      {/* ── Mensajes de estado ── */}
       {error && (
-        <div className="bg-error-container text-on-error-container rounded-lg p-4 flex items-start gap-2">
-          <span className="material-symbols-outlined text-error">error</span>
-          <div>
-            <span className="font-semibold text-body-md">Atención:</span>
-            <p className="font-body-md text-body-md mt-1">{error}</p>
-          </div>
+        <div className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm"
+          style={{ backgroundColor: 'var(--color-error-container)', color: 'var(--color-on-error-container)' }}>
+          <span className="material-symbols-outlined shrink-0" style={{ fontSize: '18px', color: 'var(--color-error)' }}>error</span>
+          <p>{error}</p>
+        </div>
+      )}
+      {successMsg && (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm"
+          style={{ backgroundColor: '#dcfce7', color: '#166534', border: '1px solid #bbf7d0' }}>
+          <span className="material-symbols-outlined shrink-0" style={{ fontSize: '18px', color: '#16a34a', fontVariationSettings: '"FILL" 1' }}>check_circle</span>
+          <p>{successMsg}</p>
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex border-b border-outline-variant gap-2">
-        <button
-          onClick={() => setActiveTab('series')}
-          className={`flex items-center gap-2 px-4 py-2 font-headline-sm text-headline-sm border-b-2 transition-all duration-200 ${
-            activeTab === 'series'
-              ? 'border-primary text-primary font-semibold'
-              : 'border-transparent text-on-surface-variant hover:text-on-surface hover:border-surface-variant'
-          }`}
-        >
-          <span className="material-symbols-outlined">folder</span>
-          Series Documentales
-        </button>
-        <button
-          onClick={() => setActiveTab('areas')}
-          className={`flex items-center gap-2 px-4 py-2 font-headline-sm text-headline-sm border-b-2 transition-all duration-200 ${
-            activeTab === 'areas'
-              ? 'border-primary text-primary font-semibold'
-              : 'border-transparent text-on-surface-variant hover:text-on-surface hover:border-surface-variant'
-          }`}
-        >
-          <span className="material-symbols-outlined">corporate_fare</span>
-          Áreas Administrativas
-        </button>
+      {/* ── Tabs ── */}
+      <div className="flex gap-1 border-b" style={{ borderColor: 'var(--color-outline-variant)' }}>
+        {tabs.map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className="flex items-center gap-2 px-4 pb-3 pt-1 text-sm font-medium border-b-2 transition-all duration-200"
+            style={{
+              borderBottomColor: activeTab === tab.key ? 'var(--color-primary)' : 'transparent',
+              color: activeTab === tab.key ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '18px', fontVariationSettings: activeTab === tab.key ? '"FILL" 1' : '"FILL" 0' }}>
+              {tab.icon}
+            </span>
+            {tab.label}
+            <span
+              className="text-xs px-1.5 py-0.5 rounded-full font-semibold"
+              style={{
+                backgroundColor: activeTab === tab.key ? '#0a3a6b' : 'var(--color-surface-container-high)',
+                color: activeTab === tab.key ? '#ffffff' : 'var(--color-on-surface-variant)',
+              }}
+            >
+              {tab.count}
+            </span>
+          </button>
+        ))}
       </div>
 
+      {/* ── Loading ── */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-8 gap-2 text-on-surface-variant">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
-          <span className="font-body-md text-body-md">Cargando información...</span>
+        <div className="flex items-center justify-center py-16 gap-3" style={{ color: 'var(--color-on-surface-variant)' }}>
+          <div className="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin"
+            style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }} />
+          <span className="text-sm">Cargando información...</span>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main List */}
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            {activeTab === 'series' ? (
-              <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 md:p-6 flex flex-col gap-4">
-                <h3 className="font-headline-sm text-headline-sm text-primary flex items-center gap-2">
-                  <span className="material-symbols-outlined">list</span>
-                  Series del Cuadro General
-                </h3>
-                {series.length === 0 ? (
-                  <p className="text-on-surface-variant text-center py-8 font-body-md">
-                    No hay series registradas en el catálogo.
-                  </p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    {/* Desktop View */}
-                    <table className="hidden md:table w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-outline-variant text-on-surface-variant font-label-sm text-label-sm bg-surface-container-low">
-                          <th className="py-2 px-4">Código</th>
-                          <th className="py-2 px-4">Nombre</th>
-                          <th className="py-2 px-4">Descripción</th>
-                          <th className="py-2 px-4">Área Asignada</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-outline-variant">
-                        {series.map((s) => (
-                          <tr key={s.id} className="hover:bg-surface-container-lowest/50 font-body-md text-body-md">
-                            <td className="py-4 px-4 font-semibold text-primary">{s.codigo}</td>
-                            <td className="py-4 px-4">{s.nombre}</td>
-                            <td className="py-4 px-4 text-on-surface-variant">{s.descripcion || 'Sin descripción'}</td>
-                            <td className="py-4 px-4 text-secondary font-medium">
-                              {s.areaNombre || 'Sin área asignada'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
 
-                    {/* Mobile View (Cards) */}
-                    <div className="md:hidden flex flex-col gap-2">
+          {/* ──────── Panel principal: tabla ──────── */}
+          <div className="lg:col-span-2">
+            <div
+              className="rounded-xl overflow-hidden"
+              style={{
+                backgroundColor: 'var(--color-surface-container-lowest)',
+                border: '1px solid var(--color-outline-variant)',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.05)'
+              }}
+            >
+              {/* Cabecera de la tabla */}
+              <div className="flex items-center justify-between px-5 py-4"
+                style={{ borderBottom: '1px solid var(--color-outline-variant)' }}>
+                <h3 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--color-primary)' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px', fontVariationSettings: '"FILL" 1' }}>
+                    {activeTab === 'series' ? 'folder_open' : 'account_tree'}
+                  </span>
+                  {activeTab === 'series' ? 'Series del Cuadro General' : 'Organigrama de Áreas'}
+                </h3>
+              </div>
+
+              {/* Tabla (desktop) */}
+              {activeTab === 'series' ? (
+                series.length === 0 ? (
+                  <EmptyState message="No hay series registradas en el catálogo." icon="folder_off" />
+                ) : (
+                  <>
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead>
+                          <tr style={{ backgroundColor: 'var(--color-surface-container-low)', color: 'var(--color-on-surface-variant)' }}>
+                            <Th>Código</Th>
+                            <Th>Nombre</Th>
+                            <Th>Descripción</Th>
+                            <Th>Área Asignada</Th>
+                          </tr>
+                        </thead>
+                        <tbody style={{ borderTop: '1px solid var(--color-outline-variant)' }}>
+                          {series.map((s) => (
+                            <tr key={s.id}
+                              className="group transition-colors"
+                              style={{ borderBottom: '1px solid var(--color-outline-variant)' }}
+                              onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-surface-container-low)'}
+                              onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}
+                            >
+                              <td className="px-5 py-3.5">
+                                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded"
+                                  style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+                                  {s.codigo}
+                                </span>
+                              </td>
+                              <td className="px-5 py-3.5 font-medium" style={{ color: 'var(--color-on-surface)' }}>{s.nombre}</td>
+                              <td className="px-5 py-3.5 text-xs" style={{ color: 'var(--color-on-surface-variant)' }}>
+                                {s.descripcion || '—'}
+                              </td>
+                              <td className="px-5 py-3.5">
+                                {s.areaNombre ? (
+                                  <span className="text-xs px-2 py-0.5 rounded-full font-medium"
+                                    style={{ backgroundColor: 'var(--color-secondary-container)', color: 'var(--color-on-secondary-container)' }}>
+                                    {s.areaNombre}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs" style={{ color: 'var(--color-on-surface-variant)' }}>—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {/* Cards móvil */}
+                    <div className="md:hidden p-4 flex flex-col gap-3">
                       {series.map((s) => (
-                        <div key={s.id} className="bg-surface-container-low p-4 rounded-lg border border-outline-variant flex flex-col gap-1">
-                          <div className="flex justify-between items-center">
-                            <span className="font-semibold text-primary text-body-md">{s.codigo}</span>
-                            <span className="text-[11px] bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-medium">
-                              {s.areaNombre || 'General'}
-                            </span>
+                        <div key={s.id} className="p-4 rounded-lg" style={{ backgroundColor: 'var(--color-surface-container-low)', border: '1px solid var(--color-outline-variant)' }}>
+                          <div className="flex justify-between items-start mb-1">
+                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>{s.codigo}</span>
+                            {s.areaNombre && <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--color-secondary-container)', color: 'var(--color-on-secondary-container)' }}>{s.areaNombre}</span>}
                           </div>
-                          <h4 className="font-semibold text-on-surface text-body-md">{s.nombre}</h4>
-                          <p className="text-on-surface-variant text-xs mt-1">{s.descripcion || 'Sin descripción'}</p>
+                          <p className="text-sm font-semibold mt-1" style={{ color: 'var(--color-on-surface)' }}>{s.nombre}</p>
+                          <p className="text-xs mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>{s.descripcion || '—'}</p>
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 md:p-6 flex flex-col gap-4">
-                <h3 className="font-headline-sm text-headline-sm text-primary flex items-center gap-2">
-                  <span className="material-symbols-outlined">account_tree</span>
-                  Áreas del Organigrama
-                </h3>
-                {areas.length === 0 ? (
-                  <p className="text-on-surface-variant text-center py-8 font-body-md">
-                    No hay unidades administrativas registradas.
-                  </p>
+                  </>
+                )
+              ) : (
+                areas.length === 0 ? (
+                  <EmptyState message="No hay unidades administrativas registradas." icon="corporate_fare" />
                 ) : (
-                  <div className="overflow-x-auto">
-                    {/* Desktop View */}
-                    <table className="hidden md:table w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-outline-variant text-on-surface-variant font-label-sm text-label-sm bg-surface-container-low">
-                          <th className="py-2 px-4">Código</th>
-                          <th className="py-2 px-4">Nombre</th>
-                          <th className="py-2 px-4">Depende de</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-outline-variant">
-                        {areas.map((a) => (
-                          <tr key={a.id} className="hover:bg-surface-container-lowest/50 font-body-md text-body-md">
-                            <td className="py-4 px-4 font-semibold text-primary">{a.codigo}</td>
-                            <td className="py-4 px-4">{a.nombre}</td>
-                            <td className="py-4 px-4 text-on-surface-variant">
-                              {a.parentAreaNombre || 'Nivel Central'}
-                            </td>
+                  <>
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead>
+                          <tr style={{ backgroundColor: 'var(--color-surface-container-low)', color: 'var(--color-on-surface-variant)' }}>
+                            <Th>Clave</Th>
+                            <Th>Nombre del Área</Th>
+                            <Th>Depende de</Th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-
-                    {/* Mobile View (Cards) */}
-                    <div className="md:hidden flex flex-col gap-2">
+                        </thead>
+                        <tbody>
+                          {areas.map((a) => (
+                            <tr key={a.id}
+                              className="transition-colors"
+                              style={{ borderBottom: '1px solid var(--color-outline-variant)' }}
+                              onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-surface-container-low)'}
+                              onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}
+                            >
+                              <td className="px-5 py-3.5">
+                                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded"
+                                  style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+                                  {a.codigo}
+                                </span>
+                              </td>
+                              <td className="px-5 py-3.5 font-medium" style={{ color: 'var(--color-on-surface)' }}>{a.nombre}</td>
+                              <td className="px-5 py-3.5 text-xs" style={{ color: 'var(--color-on-surface-variant)' }}>
+                                {a.parentAreaNombre ? (
+                                  <span className="flex items-center gap-1">
+                                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>subdirectory_arrow_right</span>
+                                    {a.parentAreaNombre}
+                                  </span>
+                                ) : (
+                                  <span className="font-medium" style={{ color: 'var(--color-secondary)' }}>Nivel Central</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="md:hidden p-4 flex flex-col gap-3">
                       {areas.map((a) => (
-                        <div key={a.id} className="bg-surface-container-low p-4 rounded-lg border border-outline-variant flex flex-col gap-1">
-                          <span className="font-semibold text-primary text-body-md">{a.codigo}</span>
-                          <h4 className="font-semibold text-on-surface text-body-md">{a.nombre}</h4>
-                          {a.parentAreaNombre && (
-                            <div className="flex items-center gap-1 text-on-surface-variant text-xs mt-1">
-                              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>subheader</span>
-                              <span>Depende de: {a.parentAreaNombre}</span>
-                            </div>
-                          )}
+                        <div key={a.id} className="p-4 rounded-lg" style={{ backgroundColor: 'var(--color-surface-container-low)', border: '1px solid var(--color-outline-variant)' }}>
+                          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>{a.codigo}</span>
+                          <p className="text-sm font-semibold mt-1" style={{ color: 'var(--color-on-surface)' }}>{a.nombre}</p>
+                          {a.parentAreaNombre && <p className="text-xs mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>↳ {a.parentAreaNombre}</p>}
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
+                  </>
+                )
+              )}
+            </div>
           </div>
 
-          {/* Creation Form Panel */}
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 md:p-6 flex flex-col gap-4 h-fit">
-            <h3 className="font-headline-sm text-headline-sm text-primary flex items-center gap-2">
-              <span className="material-symbols-outlined">add_circle</span>
-              {activeTab === 'series' ? 'Nueva Serie' : 'Nueva Área'}
-            </h3>
+          {/* ──────── Panel lateral: formulario ──────── */}
+          <div
+            className="rounded-xl p-5 flex flex-col gap-5 h-fit"
+            style={{
+              backgroundColor: 'var(--color-surface-container-lowest)',
+              border: '1px solid var(--color-outline-variant)',
+              boxShadow: '0 1px 4px rgba(0,0,0,0.05)'
+            }}
+          >
+            <div className="flex items-center gap-2 pb-4" style={{ borderBottom: '1px solid var(--color-outline-variant)' }}>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center"
+                style={{ backgroundColor: 'var(--color-primary-fixed)' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--color-primary)', fontVariationSettings: '"FILL" 1' }}>
+                  add_circle
+                </span>
+              </div>
+              <h3 className="text-sm font-bold" style={{ color: 'var(--color-primary)' }}>
+                {activeTab === 'series' ? 'Nueva Serie' : 'Nueva Área'}
+              </h3>
+            </div>
 
             {activeTab === 'series' ? (
               <form onSubmit={handleCreateSerie} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="s-code" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Código de Serie
-                  </label>
-                  <input
-                    type="text"
-                    id="s-code"
-                    value={serieCode}
+                <Field label="Código de Serie" id="s-code">
+                  <input type="text" id="s-code" value={serieCode}
                     onChange={(e) => setSerieCode(e.target.value)}
-                    placeholder="Ej. 1S"
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="s-name" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Nombre de Serie
-                  </label>
-                  <input
-                    type="text"
-                    id="s-name"
-                    value={serieName}
+                    placeholder="Ej. 1S" style={inputStyle} required />
+                </Field>
+                <Field label="Nombre de Serie" id="s-name">
+                  <input type="text" id="s-name" value={serieName}
                     onChange={(e) => setSerieName(e.target.value)}
-                    placeholder="Ej. Oficios de Solicitud"
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="s-desc" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Descripción
-                  </label>
-                  <textarea
-                    id="s-desc"
-                    value={serieDesc}
+                    placeholder="Ej. Oficios de Solicitud" style={inputStyle} required />
+                </Field>
+                <Field label="Descripción" id="s-desc">
+                  <textarea id="s-desc" value={serieDesc}
                     onChange={(e) => setSerieDesc(e.target.value)}
                     placeholder="Describe el propósito archivístico..."
-                    rows={3}
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary resize-none"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="s-area" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Área Responsable
-                  </label>
-                  <select
-                    id="s-area"
-                    value={serieAreaId}
+                    rows={3} style={{ ...inputStyle, resize: 'none' }} />
+                </Field>
+                <Field label="Área Responsable" id="s-area">
+                  <select id="s-area" value={serieAreaId}
                     onChange={(e) => setSerieAreaId(e.target.value)}
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary"
-                  >
+                    style={inputStyle}>
                     <option value="">-- Seleccionar Área --</option>
                     {areas.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.nombre} ({a.codigo})
-                      </option>
+                      <option key={a.id} value={a.id}>{a.nombre} ({a.codigo})</option>
                     ))}
                   </select>
-                </div>
-
-                <button
-                  type="submit"
-                  className="bg-primary text-on-primary font-headline-sm text-headline-sm py-2 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-                >
-                  <span className="material-symbols-outlined">save</span>
-                  Guardar Serie
-                </button>
+                </Field>
+                <SaveButton label="Guardar Serie" />
               </form>
             ) : (
               <form onSubmit={handleCreateArea} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="a-code" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Clave / Código de Área
-                  </label>
-                  <input
-                    type="text"
-                    id="a-code"
-                    value={areaCode}
+                <Field label="Clave / Código de Área" id="a-code">
+                  <input type="text" id="a-code" value={areaCode}
                     onChange={(e) => setAreaCode(e.target.value)}
-                    placeholder="Ej. DRMSG"
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="a-name" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Nombre Completo del Área
-                  </label>
-                  <input
-                    type="text"
-                    id="a-name"
-                    value={areaName}
+                    placeholder="Ej. DRMSG" style={inputStyle} required />
+                </Field>
+                <Field label="Nombre Completo del Área" id="a-name">
+                  <input type="text" id="a-name" value={areaName}
                     onChange={(e) => setAreaName(e.target.value)}
-                    placeholder="Ej. Dirección de Recursos Materiales"
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="a-parent" className="font-label-sm text-label-sm text-on-surface-variant">
-                    Unidad Jerárquica Superior
-                  </label>
-                  <select
-                    id="a-parent"
-                    value={areaParentId}
+                    placeholder="Ej. Dirección de Recursos Materiales" style={inputStyle} required />
+                </Field>
+                <Field label="Unidad Jerárquica Superior" id="a-parent">
+                  <select id="a-parent" value={areaParentId}
                     onChange={(e) => setAreaParentId(e.target.value)}
-                    className="border border-surface-variant rounded bg-surface-container-lowest py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary"
-                  >
+                    style={inputStyle}>
                     <option value="">-- Ninguna (Nivel Central) --</option>
                     {areas.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.nombre} ({a.codigo})
-                      </option>
+                      <option key={a.id} value={a.id}>{a.nombre} ({a.codigo})</option>
                     ))}
                   </select>
-                </div>
-
-                <button
-                  type="submit"
-                  className="bg-primary text-on-primary font-headline-sm text-headline-sm py-2 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-                >
-                  <span className="material-symbols-outlined">save</span>
-                  Guardar Área
-                </button>
+                </Field>
+                <SaveButton label="Guardar Área" />
               </form>
             )}
           </div>
+
         </div>
       )}
     </div>
+  )
+}
+
+function Th({ children }) {
+  return (
+    <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider"
+      style={{ color: 'var(--color-on-surface-variant)' }}>
+      {children}
+    </th>
+  )
+}
+
+function EmptyState({ message, icon }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-14 gap-3"
+      style={{ color: 'var(--color-on-surface-variant)' }}>
+      <span className="material-symbols-outlined" style={{ fontSize: '44px', opacity: 0.4 }}>{icon}</span>
+      <p className="text-sm text-center px-8">{message}</p>
+    </div>
+  )
+}
+
+function SaveButton({ label }) {
+  return (
+    <button
+      type="submit"
+      className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-200"
+      style={{
+        backgroundColor: 'var(--color-primary-container)',
+        color: 'var(--color-on-primary)',
+        boxShadow: '0 2px 6px rgba(10,58,107,0.25)'
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.9' }}
+      onMouseLeave={(e) => { e.currentTarget.style.opacity = '1' }}
+    >
+      <span className="material-symbols-outlined" style={{ fontSize: '18px', fontVariationSettings: '"FILL" 1' }}>save</span>
+      {label}
+    </button>
   )
 }

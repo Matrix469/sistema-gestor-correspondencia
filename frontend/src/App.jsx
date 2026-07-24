@@ -35,10 +35,14 @@ function App() {
               <CatalogoPage />
             </RequireRole>
           } />
-          <Route path="entrada" element={<EntradaPage />} />
-          <Route path="salida" element={<SalidaPage />} />
-          <Route path="acuse" element={<AcusePage />} />
-          <Route path="devolucion" element={<DevolucionPage />} />
+          <Route path="entrada" element={
+            <RequireRole roles={['R4', 'R5']}>
+              <EntradaPage />
+            </RequireRole>
+          } />
+          <Route path="salida" element={<RequireRole roles={['R3', 'R4', 'R5']}><SalidaPage /></RequireRole>} />
+          <Route path="acuse" element={<RequireRole roles={['R4']}><AcusePage /></RequireRole>} />
+          <Route path="devolucion" element={<RequireRole roles={['R4']}><DevolucionPage /></RequireRole>} />
         </Route>
       </Route>
 

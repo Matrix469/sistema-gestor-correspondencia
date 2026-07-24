@@ -24,9 +24,9 @@ Autorización backend con `@PreAuthorize("hasRole('Rx')")`. Defensa en profundid
 | GET | `/api/users`, `/{id}` | R1 |
 | POST | `/api/users` (alta usuario) | R1 |
 | GET | `/api/catalogo/series`, `/{id}`, `/{id}/subseries` | Autenticado |
-| POST/PUT/DELETE | `/api/catalogo/series/**` | R2 |
+| POST/PUT/DELETE | `/api/catalogo/series/**` | R1, R2 |
 | GET | `/api/catalogo/areas`, `/{id}` | Autenticado |
-| POST/PUT/DELETE | `/api/catalogo/areas/**` | R2 |
+| POST/PUT/DELETE | `/api/catalogo/areas/**` | R1, R2 |
 
 ## Proyección por HU (al implementarse)
 | HU | Endpoint base | Rol(es) |

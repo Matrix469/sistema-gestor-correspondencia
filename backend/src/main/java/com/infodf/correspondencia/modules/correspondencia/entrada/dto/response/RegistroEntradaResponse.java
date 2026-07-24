@@ -1,7 +1,5 @@
 package com.infodf.correspondencia.modules.correspondencia.entrada.dto.response;
 
-import com.infodf.correspondencia.shared.enums.EstadoDocumento;
-import com.infodf.correspondencia.shared.enums.TipoDocumento;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,10 +13,25 @@ public class RegistroEntradaResponse {
 
     private Long id;
     private String folio;
-    private TipoDocumento tipoDocumento;
-    private String remitente;
+    private String tipoDocumento;
+
+    private String remitenteNombre;
+    private String remitenteInstitucion;
+    private String remitenteCargo;
+    private String remitenteDomicilio;
+    private String remitenteTelefono;
+    private String remitenteEmail;
+
+    private Long areaDestinatariaId;
+    private String areaDestinatariaNombre;
+
     private String asunto;
-    private EstadoDocumento estado;
-    private String areaDestino;
-    private LocalDateTime recibidoEn;
+    private Integer numeroFojas;
+    private String anexosDescripcion;
+    private String anexosSoporte;
+
+    private boolean confidencial;
+    private boolean urgente;
+    private String estado;
+    private LocalDateTime fechaRecepcion;
 }
