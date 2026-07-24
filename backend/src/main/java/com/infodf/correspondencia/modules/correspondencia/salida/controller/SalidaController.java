@@ -5,7 +5,9 @@ import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.Re
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.service.SalidaService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,9 +31,11 @@ public class SalidaController {
         this.salidaService = salidaService;
     }
 
+    /** HU09 — Registro de correspondencia de salida (R4 ventanilla / R5 personal de área). */
     @PostMapping
+    @PreAuthorize("hasAnyRole('R4','R5')")
     public ResponseEntity<RegistroSalidaResponse> registrar(@Valid @RequestBody RegistroSalidaRequest request) {
-        return ResponseEntity.ok(salidaService.registrar(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(salidaService.registrar(request));
     }
 
     @GetMapping("/{id}")

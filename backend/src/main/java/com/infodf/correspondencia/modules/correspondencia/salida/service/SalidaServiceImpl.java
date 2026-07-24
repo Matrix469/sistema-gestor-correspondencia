@@ -3,6 +3,7 @@ package com.infodf.correspondencia.modules.correspondencia.salida.service;
 import com.infodf.correspondencia.modules.catalogo.model.Area;
 import com.infodf.correspondencia.modules.catalogo.repository.AreaRepository;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
+import com.infodf.correspondencia.shared.security.UsuarioAutenticadoResolver;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.mapper.SalidaMapper;
@@ -22,13 +23,16 @@ public class SalidaServiceImpl implements SalidaService {
 
     private final SalidaRepository salidaRepository;
     private final AreaRepository areaRepository;
+    private final UsuarioAutenticadoResolver usuarioAutenticadoResolver;
 
     @PersistenceContext
     private EntityManager entityManager;
 
-    public SalidaServiceImpl(SalidaRepository salidaRepository, AreaRepository areaRepository) {
+    public SalidaServiceImpl(SalidaRepository salidaRepository, AreaRepository areaRepository,
+                             UsuarioAutenticadoResolver usuarioAutenticadoResolver) {
         this.salidaRepository = salidaRepository;
         this.areaRepository = areaRepository;
+        this.usuarioAutenticadoResolver = usuarioAutenticadoResolver;
     }
 
     @Override
@@ -38,6 +42,7 @@ public class SalidaServiceImpl implements SalidaService {
 
         CorrespondenciaSalida salida = SalidaMapper.toEntity(request);
         salida.setAreaRemitente(area);
+        salida.setUsuarioRegistroId(usuarioAutenticadoResolver.getId());
 
         CorrespondenciaSalida guardada = salidaRepository.save(salida);
         salidaRepository.flush(); // fuerza el INSERT → el trigger trg_folio_salida setea numero_control
