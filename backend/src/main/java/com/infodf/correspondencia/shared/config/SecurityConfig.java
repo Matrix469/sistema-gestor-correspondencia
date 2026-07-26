@@ -30,8 +30,8 @@ public class SecurityConfig {
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/auth/login",
             "/api/auth/logout",
-            // Reservados para HU03 (recuperación de contraseña):
-            // "/api/auth/recuperar-password", "/api/auth/restablecer-password",
+            "/api/auth/recuperar-password",
+            "/api/auth/restablecer-password",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html"

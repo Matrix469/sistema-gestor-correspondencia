@@ -31,16 +31,21 @@ export default function DashboardPage() {
   if (!rolActivo) return null
   const View = VIEWS[rolActivo]
 
+  const hasSelfHeader = rolActivo === 'R1' || rolActivo === 'R2' || rolActivo === 'R3' || rolActivo === 'R4'
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-xl font-bold" style={{ color: 'var(--color-primary)' }}>
-          Hola, {user?.nombreCompleto?.split(' ')[0] || user?.username}
-        </h2>
-        <p className="text-sm mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>
-          Panel de control — {LABELS[rolActivo].label}
-        </p>
-      </div>
+      {/* Encabezado genérico solo para vistas que no manejan su propio header */}
+      {!hasSelfHeader && (
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--color-primary)' }}>
+            Hola, {user?.nombreCompleto?.split(' ')[0] || user?.username}
+          </h2>
+          <p className="text-sm mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>
+            Panel de control — {LABELS[rolActivo].label}
+          </p>
+        </div>
+      )}
 
       {/* Selector de vista (criterio multi-rol de la HU06) */}
       {rolesActivos.length > 1 && (

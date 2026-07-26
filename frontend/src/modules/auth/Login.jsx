@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../shared/hooks/useAuth'
 
 /** HU02-UI — Pantalla de inicio de sesión. Diseño base institucional Material Design 3. */
@@ -197,13 +197,13 @@ export default function Login() {
 
               {/* ¿Olvidaste tu contraseña? */}
               <div className="flex justify-end -mt-1">
-                <a
-                  href="#"
+                <Link
+                  to="/recuperar"
                   className="text-xs font-medium transition-colors hover:underline underline-offset-4"
                   style={{ color: 'var(--color-secondary)' }}
                 >
                   ¿Olvidaste tu contraseña?
-                </a>
+                </Link>
               </div>
 
               {/* Botón de ingreso */}

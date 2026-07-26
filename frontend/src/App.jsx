@@ -3,6 +3,8 @@ import Layout from './shared/components/Layout'
 import ProtectedRoute from './shared/components/ProtectedRoute'
 import RequireRole from './shared/components/RequireRole'
 import Login from './modules/auth/Login'
+import RecuperarPassword from './modules/auth/RecuperarPassword'
+import RestablecerPassword from './modules/auth/RestablecerPassword'
 import CatalogoPage from './modules/catalogo'
 import UsuariosPage from './modules/usuarios'
 import EntradaPage from './modules/correspondencia/entrada'
@@ -17,6 +19,8 @@ function App() {
     <Routes>
       {/* Pública */}
       <Route path="/login" element={<Login />} />
+      <Route path="/recuperar" element={<RecuperarPassword />} />
+      <Route path="/restablecer" element={<RestablecerPassword />} />
 
       {/* Privadas (requieren sesión) */}
       <Route element={<ProtectedRoute />}>
