@@ -9,6 +9,7 @@ import com.infodf.correspondencia.modules.correspondencia.entrada.model.Correspo
 import com.infodf.correspondencia.modules.correspondencia.entrada.model.NotificacionEntrada;
 import com.infodf.correspondencia.modules.correspondencia.entrada.model.RecepcionEntrada;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 public class EntradaMapper {
@@ -64,6 +65,11 @@ public class EntradaMapper {
     }
 
     public static BandejaItemResponse toBandejaItem(CorrespondenciaEntrada e) {
+        return toBandejaItem(e, null);
+    }
+
+    /** HU11 — Variante con fecha de notificación para calcular el SLA (bandeja R5). */
+    public static BandejaItemResponse toBandejaItem(CorrespondenciaEntrada e, LocalDateTime notificadaAt) {
         if (e == null) {
             return null;
         }
@@ -78,7 +84,24 @@ public class EntradaMapper {
                 .urgente(e.isUrgente())
                 .confidencial(e.isConfidencial())
                 .fechaRecepcion(e.getFechaRecepcion())
+                .notificadaAt(notificadaAt)
+                .sla(calcularSla(e.getEstado(), notificadaAt))
                 .build();
+    }
+
+    /** HU11 — Semáforo SLA sobre entradas NOTIFICADA: ≤4d VERDE · 5–6d AMBAR · ≥7d ROJO. */
+    private static String calcularSla(String estado, LocalDateTime notificadaAt) {
+        if (!"NOTIFICADA".equals(estado) || notificadaAt == null) {
+            return null;
+        }
+        long dias = Duration.between(notificadaAt, LocalDateTime.now()).toDays();
+        if (dias >= 7) {
+            return "ROJO";
+        }
+        if (dias >= 5) {
+            return "AMBAR";
+        }
+        return "VERDE";
     }
 
     public static NotificacionResponse toNotificacionResponse(NotificacionEntrada n) {

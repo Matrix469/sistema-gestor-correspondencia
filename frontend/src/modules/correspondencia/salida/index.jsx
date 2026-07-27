@@ -56,6 +56,7 @@ export default function SalidaPage() {
   const [numeroGuia, setNumeroGuia] = useState('')
   const [viaPaq, setViaPaq] = useState('PAQUETERIA_PRIVADA')
   const [despachoError, setDespachoError] = useState('')
+  const [rutaSugerida, setRutaSugerida] = useState(null)
 
   const fetchData = async () => {
     setLoading(true)
@@ -74,6 +75,13 @@ export default function SalidaPage() {
       else if (status === 401) setError('Tu sesion expiro. Cierra sesion y vuelve a ingresar.')
       else if (status === 403) setError('Tu rol no tiene permiso para acceder a este modulo.')
       else setError(fallida?.response?.data?.message || `Error del servidor (HTTP ${status}).`)
+    }
+
+    // HU10 — Ruta sugerida del día (solo Supervisor R3).
+    if (hasRole('R3')) {
+      apiClient.get('/correspondencia/salida/rutas/sugerencia')
+        .then(({ data }) => setRutaSugerida(data))
+        .catch(() => {})
     }
     setLoading(false)
   }
@@ -389,6 +397,63 @@ export default function SalidaPage() {
     </form>
   )
 
+  // Vista: Ruta sugerida (HU10, solo Supervisor R3)
+  const rutaContent = (
+    <div className="rounded-xl overflow-hidden"
+      style={{ backgroundColor: 'var(--color-surface-container-lowest)', border: '1px solid var(--color-outline-variant)', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+      <div className="px-6 py-5 flex items-center justify-between"
+        style={{ borderBottom: '2px solid var(--color-outline-variant)', backgroundColor: 'var(--color-surface-container-low)' }}>
+        <div>
+          <h3 style={{ fontFamily: '"Fraunces", serif', fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>Ruta sugerida del día</h3>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>
+            Envíos pendientes agrupados por zona (CP) — orden por urgencia/cantidad
+          </p>
+        </div>
+        {rutaSugerida && (
+          <span className="text-xs font-semibold px-3 py-1 rounded-full" style={{ backgroundColor: 'var(--color-primary-fixed)', color: 'var(--color-primary)' }}>
+            {rutaSugerida.totalEnvios} envíos · {rutaSugerida.tiempoTotalMin} min
+          </span>
+        )}
+      </div>
+      {!rutaSugerida || rutaSugerida.totalEnvios === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 gap-3" style={{ color: 'var(--color-on-surface-variant)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '48px', opacity: 0.35 }}>route</span>
+          <p className="text-sm text-center">No hay envíos pendientes para planificar rutas.</p>
+        </div>
+      ) : (
+        <div className="p-5 flex flex-col gap-4">
+          {rutaSugerida.zonas.map((z, idx) => (
+            <div key={z.zona} className="rounded-lg p-4" style={{ backgroundColor: 'var(--color-surface-container-low)', border: '1px solid var(--color-outline-variant)' }}>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center justify-center rounded-full text-xs font-bold"
+                    style={{ width: 24, height: 24, backgroundColor: 'var(--color-primary)', color: 'var(--color-on-primary)' }}>{idx + 1}</span>
+                  <span className="text-sm font-bold" style={{ color: 'var(--color-on-surface)' }}>{z.zona}</span>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--color-surface-container-high)', color: 'var(--color-secondary)' }}>{z.cantidad} envíos</span>
+                  <span className="flex items-center gap-1" style={{ color: 'var(--color-on-surface-variant)' }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>schedule</span>{z.tiempoEstimadoMin} min
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1">
+                {z.envios.map((e) => (
+                  <div key={e.numeroControl} className="flex items-center gap-3 py-1.5">
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px', color: e.urgente ? '#d97706' : 'var(--color-outline)' }}>{e.urgente ? 'bolt' : 'mail'}</span>
+                    <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)' }}>{e.numeroControl}</span>
+                    <span className="text-sm" style={{ color: 'var(--color-on-surface)' }}>{e.destinatarioNombre}</span>
+                    {e.urgente && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'rgba(217,119,6,0.14)', color: '#92400e' }}>URGENTE</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -399,6 +464,7 @@ export default function SalidaPage() {
         <div className="flex gap-2">
           {[
             { key: 'bandeja', label: 'Bandeja', icon: 'outbox' },
+            ...(hasRole('R3') ? [{ key: 'ruta', label: 'Ruta sugerida', icon: 'route' }] : []),
             ...((hasRole('R4') || hasRole('R5')) ? [{ key: 'registrar', label: 'Nueva Salida', icon: 'app_registration' }] : [])
           ].map(v => (
             <button key={v.key} onClick={() => { setActiveView(v.key); setError('') }}
@@ -424,7 +490,7 @@ export default function SalidaPage() {
           <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }} />
           <span className="text-sm">Cargando informacion...</span>
         </div>
-      ) : activeView === 'bandeja' ? bandejaContent : registrarContent}
+      ) : activeView === 'ruta' ? rutaContent : activeView === 'bandeja' ? bandejaContent : registrarContent}
 
       {despacho && (
         <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ backgroundColor: 'rgba(47,48,52,0.6)', backdropFilter: 'blur(4px)' }}>

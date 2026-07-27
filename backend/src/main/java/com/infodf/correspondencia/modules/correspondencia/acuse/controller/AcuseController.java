@@ -2,6 +2,7 @@ package com.infodf.correspondencia.modules.correspondencia.acuse.controller;
 
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.request.EntregaAcuseAreaRequest;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.request.RecibirAcuseRequest;
+import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.AcusePendienteResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.AcuseStatusResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.EntregaAcuseAreaResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.service.AcuseService;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * Módulo de acuses de recibo (HU12). Path singular alineado al resto del dominio.
@@ -42,6 +45,13 @@ public class AcuseController {
     public ResponseEntity<EntregaAcuseAreaResponse> registrarEntregaArea(@PathVariable Long id,
                                                                          @RequestBody(required = false) EntregaAcuseAreaRequest request) {
         return ResponseEntity.ok(acuseService.registrarEntregaArea(id, request));
+    }
+
+    /** HU13 — Acuses pendientes de entregar al área (R4). */
+    @GetMapping("/pendientes")
+    @PreAuthorize("hasRole('R4')")
+    public ResponseEntity<List<AcusePendienteResponse>> pendientes() {
+        return ResponseEntity.ok(acuseService.pendientesEntrega());
     }
 
     @GetMapping("/{id}")

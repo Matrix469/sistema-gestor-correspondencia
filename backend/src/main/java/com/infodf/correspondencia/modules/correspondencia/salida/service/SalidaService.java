@@ -7,6 +7,7 @@ import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.En
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.ResumenSalidaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RutaSugeridaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 
 import java.util.List;
@@ -28,4 +29,7 @@ public interface SalidaService {
 
     /** HU06 — Resumen de salida por estado, filtrado por las áreas del R5 (dashboard). */
     ResumenSalidaResponse miResumen();
+
+    /** HU10 — Sugiere ruta del día agrupando salidas PENDIENTE por zona (CP) + tiempo estimado. */
+    RutaSugeridaResponse sugerirRuta();
 }

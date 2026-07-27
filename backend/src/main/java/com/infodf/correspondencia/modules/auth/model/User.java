@@ -90,6 +90,12 @@ public class User {
     @Builder.Default
     private List<UserRole> userRoles = new ArrayList<>();
 
+    /** Asignación de áreas (para R5/Personal de Área). */
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER,
+            cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<UserArea> userAreas = new ArrayList<>();
+
     /** Devuelve los {@link Role} del usuario derivados de {@code userRoles}.
      *  Firma preservada: la consumen CustomUserDetailsService, AuthServiceImpl y UserMapper. */
     public Set<Role> getRoles() {

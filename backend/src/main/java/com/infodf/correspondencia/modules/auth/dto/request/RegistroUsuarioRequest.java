@@ -43,4 +43,7 @@ public class RegistroUsuarioRequest {
     /** Lista de códigos de rol, ej. ["R1", "R4"]. Mínimo uno. */
     @NotEmpty(message = "Debe asignar al menos un rol")
     private List<String> roles;
+
+    /** Opcional: IDs de áreas asignadas al usuario (especialmente para R5). */
+    private List<Integer> areaIds;
 }

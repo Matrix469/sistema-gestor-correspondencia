@@ -80,9 +80,10 @@ function RoleBadge({ codigo }) {
 const emptyToggles = () => ({ R1: false, R2: false, R3: false, R4: false, R5: false })
 const emptyNewUser = () => ({ username: '', password: '', email: '', firstName: '', lastName: '', phone: '' })
 
-// ── COMPONENTE PRINCIPAL (HU05 — GESTIÓN DE ROLES DE USUARIO) ──
+// ── COMPONENTE PRINCIPAL (HU05 — GESTIÓN DE ROLES DE USUARIO Y ÁREAS) ──
 export default function UsuariosPage() {
   const [users, setUsers] = useState([])
+  const [areasList, setAreasList] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
@@ -94,10 +95,12 @@ export default function UsuariosPage() {
   const [panelMode, setPanelMode] = useState('CREATE')
   const [selectedId, setSelectedId] = useState(null)
   const [roleToggles, setRoleToggles] = useState(emptyToggles())
+  const [editAreaIds, setEditAreaIds] = useState([])
 
   // Formulario nuevo usuario
   const [newUser, setNewUser] = useState(emptyNewUser())
   const [newUserRoles, setNewUserRoles] = useState(emptyToggles())
+  const [newUserAreaIds, setNewUserAreaIds] = useState([])
 
   // Confirmación de acciones (deshabilitar/habilitar usuario)
   const [confirmTarget, setConfirmTarget] = useState(null)
@@ -115,8 +118,12 @@ export default function UsuariosPage() {
     setLoading(true)
     setError('')
     try {
-      const { data } = await apiClient.get('/users')
-      setUsers(data || [])
+      const [uRes, aRes] = await Promise.allSettled([
+        apiClient.get('/users'),
+        apiClient.get('/catalogo/areas'),
+      ])
+      if (uRes.status === 'fulfilled') setUsers(uRes.value.data || [])
+      if (aRes.status === 'fulfilled') setAreasList(aRes.value.data || [])
     } catch (err) {
       setError(err.response?.data?.message || 'No se pudo cargar la lista de usuarios.')
     } finally {
@@ -138,6 +145,7 @@ export default function UsuariosPage() {
       if (toggles[r.codigo] !== undefined) toggles[r.codigo] = true
     })
     setRoleToggles(toggles)
+    setEditAreaIds((u.areas || []).map((a) => a.id))
     setError('')
   }
 
@@ -157,13 +165,21 @@ export default function UsuariosPage() {
       setError('El usuario debe tener al menos un rol asignado.')
       return
     }
+    if (roles.includes('R5') && editAreaIds.length === 0) {
+      setError('Para el rol Personal de Área (R5), asigna al menos un área.')
+      return
+    }
+
     setError('')
     try {
-      await apiClient.put(`/users/${selectedUser.id}/roles`, { roles })
-      showSuccess(`Roles de "${selectedUser.username}" actualizados correctamente.`)
+      await apiClient.put(`/users/${selectedUser.id}/roles`, {
+        roles,
+        areaIds: roles.includes('R5') ? editAreaIds : [],
+      })
+      showSuccess(`Roles y áreas de "${selectedUser.username}" actualizados correctamente.`)
       await fetchUsers()
     } catch (err) {
-      setError(err.response?.data?.message || 'Error al actualizar los roles.')
+      setError(err.response?.data?.message || 'Error al actualizar los roles y áreas.')
     }
   }
 
@@ -177,12 +193,22 @@ export default function UsuariosPage() {
       setError('Selecciona al menos un rol para el nuevo usuario.')
       return
     }
+    if (roles.includes('R5') && newUserAreaIds.length === 0) {
+      setError('Para el rol Personal de Área (R5), selecciona al menos un área asignada.')
+      return
+    }
+
     setError('')
     try {
-      await apiClient.post('/users', { ...newUser, roles })
-      showSuccess('Nuevo usuario creado exitosamente.')
+      await apiClient.post('/users', {
+        ...newUser,
+        roles,
+        areaIds: roles.includes('R5') ? newUserAreaIds : [],
+      })
+      showSuccess('Nuevo usuario creado exitosamente con sus áreas asignadas.')
       setNewUser(emptyNewUser())
       setNewUserRoles(emptyToggles())
+      setNewUserAreaIds([])
       await fetchUsers()
     } catch (err) {
       setError(err.response?.data?.message || 'Error al crear el usuario.')
@@ -219,14 +245,26 @@ export default function UsuariosPage() {
     currentPage * itemsPerPage
   )
 
+  const toggleNewUserArea = (areaId) => {
+    setNewUserAreaIds((prev) =>
+      prev.includes(areaId) ? prev.filter((id) => id !== areaId) : [...prev, areaId]
+    )
+  }
+
+  const toggleEditUserArea = (areaId) => {
+    setEditAreaIds((prev) =>
+      prev.includes(areaId) ? prev.filter((id) => id !== areaId) : [...prev, areaId]
+    )
+  }
+
   return (
     <div className="flex flex-col gap-6 max-w-container-max mx-auto">
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-on-surface">Gestión de Roles de Usuario</h2>
+          <h2 className="text-xl font-bold text-on-surface">Gestión de Roles y Áreas de Usuario</h2>
           <p className="text-sm text-on-surface-variant mt-0.5">
-            Asigna y gestiona los permisos de acceso dentro del portal institucional.
+            Asigna permisos de acceso y vincula el personal de área a sus unidades organizacionales.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -327,12 +365,13 @@ export default function UsuariosPage() {
               <table className="w-full text-left border-collapse min-w-[650px]">
                 <thead className="bg-surface-container-low border-b border-outline-variant sticky top-0 z-10">
                   <tr>
-                    <th className="p-4 font-label-sm text-label-sm text-on-surface-variant w-[250px]">
+                    <th className="p-4 font-label-sm text-label-sm text-on-surface-variant w-[220px]">
                       Usuario / Nombre
                     </th>
                     <th className="p-4 font-label-sm text-label-sm text-on-surface-variant">Correo</th>
                     <th className="p-4 font-label-sm text-label-sm text-on-surface-variant">Roles</th>
-                    <th className="p-4 font-label-sm text-label-sm text-on-surface-variant text-right w-[100px]">
+                    <th className="p-4 font-label-sm text-label-sm text-on-surface-variant">Áreas Asignadas</th>
+                    <th className="p-4 font-label-sm text-label-sm text-on-surface-variant text-right w-[90px]">
                       Acciones
                     </th>
                   </tr>
@@ -376,6 +415,23 @@ export default function UsuariosPage() {
                             )}
                           </div>
                         </td>
+                        <td className="p-4">
+                          <div className="flex flex-wrap gap-1">
+                            {(u.areas || []).length > 0 ? (
+                              u.areas.map((a) => (
+                                <span
+                                  key={a.id}
+                                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FBF0DD] text-[#B8791E]"
+                                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                                >
+                                  {a.codigo}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-xs text-on-surface-variant">Sin área</span>
+                            )}
+                          </div>
+                        </td>
                         <td className="p-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
@@ -388,7 +444,7 @@ export default function UsuariosPage() {
                                   ? 'text-secondary bg-secondary-fixed/30 border border-secondary/20'
                                   : 'text-on-surface-variant hover:bg-surface-container-highest border border-transparent hover:border-outline-variant'
                               }`}
-                              title="Editar roles de usuario"
+                              title="Editar roles y áreas"
                             >
                               <span className="material-symbols-outlined text-[20px]">manage_accounts</span>
                             </button>
@@ -461,7 +517,7 @@ export default function UsuariosPage() {
               <div className="p-4 border-b border-outline-variant bg-surface-bright flex justify-between items-center">
                 <h3 className="text-base font-semibold text-on-surface flex items-center gap-2">
                   <span className="material-symbols-outlined text-secondary text-[20px]">edit_document</span>
-                  Editar Roles
+                  Editar Roles y Áreas
                 </h3>
                 <button
                   onClick={() => setPanelMode('CREATE')}
@@ -501,60 +557,97 @@ export default function UsuariosPage() {
                 </div>
               </div>
 
-              {/* Roles Checkboxes Form */}
-              <div className="p-4 flex-1 overflow-y-auto space-y-4">
-                <div className="flex justify-between items-end">
-                  <label className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
-                    Roles Disponibles
-                  </label>
-                  <span className="text-[10px] text-error font-medium flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[12px]">info</span>
-                    Selecciona al menos un rol
-                  </span>
+              {/* Roles & Areas Checkboxes Form */}
+              <div className="p-4 flex-1 overflow-y-auto space-y-5">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-end">
+                    <label className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+                      Roles Disponibles
+                    </label>
+                    <span className="text-[10px] text-error font-medium flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[12px]">info</span>
+                      Mínimo un rol
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {ROLE_DEFS.map((r) => {
+                      const checked = !!roleToggles[r.codigo]
+                      return (
+                        <label
+                          key={r.codigo}
+                          className={`flex items-start p-3 border rounded-xl cursor-pointer transition-all ${
+                            checked
+                              ? 'border-secondary/40 bg-secondary-fixed/10 shadow-xs'
+                              : 'border-outline-variant hover:bg-surface-container-low'
+                          }`}
+                        >
+                          <div className="flex items-center h-5 mt-0.5">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) =>
+                                setRoleToggles((t) => ({ ...t, [r.codigo]: e.target.checked }))
+                              }
+                              className="w-4 h-4 rounded text-primary border-outline focus:ring-secondary focus:ring-2 accent-[#002449] cursor-pointer"
+                            />
+                          </div>
+                          <div className="ml-3 flex-1">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm font-semibold text-on-surface">{r.nombre}</span>
+                              <span
+                                className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border"
+                                style={{
+                                  backgroundColor: r.badgeBg,
+                                  color: r.badgeColor,
+                                  borderColor: r.badgeBorder,
+                                }}
+                              >
+                                {r.codigo}
+                              </span>
+                            </div>
+                            <p className="text-xs text-on-surface-variant mt-1 leading-snug">{r.descripcion}</p>
+                          </div>
+                        </label>
+                      )
+                    })}
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  {ROLE_DEFS.map((r) => {
-                    const checked = !!roleToggles[r.codigo]
-                    return (
-                      <label
-                        key={r.codigo}
-                        className={`flex items-start p-3 border rounded-xl cursor-pointer transition-all ${
-                          checked
-                            ? 'border-secondary/40 bg-secondary-fixed/10 shadow-xs'
-                            : 'border-outline-variant hover:bg-surface-container-low'
-                        }`}
-                      >
-                        <div className="flex items-center h-5 mt-0.5">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={(e) =>
-                              setRoleToggles((t) => ({ ...t, [r.codigo]: e.target.checked }))
-                            }
-                            className="w-4 h-4 rounded text-primary border-outline focus:ring-secondary focus:ring-2 accent-[#002449] cursor-pointer"
-                          />
-                        </div>
-                        <div className="ml-3 flex-1">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm font-semibold text-on-surface">{r.nombre}</span>
-                            <span
-                              className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border"
-                              style={{
-                                backgroundColor: r.badgeBg,
-                                color: r.badgeColor,
-                                borderColor: r.badgeBorder,
-                              }}
-                            >
-                              {r.codigo}
-                            </span>
-                          </div>
-                          <p className="text-xs text-on-surface-variant mt-1 leading-snug">{r.descripcion}</p>
-                        </div>
-                      </label>
-                    )
-                  })}
-                </div>
+                {/* Sección de Áreas para R5 */}
+                {roleToggles.R5 && (
+                  <div className="space-y-2 pt-2 border-t border-dashed border-outline-variant">
+                    <label className="text-xs font-semibold text-[#B8791E] uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]">domain</span>
+                      Áreas Asignadas (Personal de Área R5) <span className="text-red-500">*</span>
+                    </label>
+                    <p className="text-xs text-on-surface-variant">
+                      Selecciona las áreas de las cuales este usuario recibirá correspondencia en su bandeja.
+                    </p>
+                    <div className="grid grid-cols-1 gap-1.5 max-h-48 overflow-y-auto pr-1">
+                      {areasList.map((a) => {
+                        const checked = editAreaIds.includes(a.id)
+                        return (
+                          <label
+                            key={a.id}
+                            className={`flex items-center gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                              checked ? 'bg-[#FBF0DD] border-[#B8791E] text-[#B8791E] font-semibold' : 'border-outline-variant text-on-surface hover:bg-surface-container-low'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleEditUserArea(a.id)}
+                              className="w-3.5 h-3.5 rounded text-primary accent-[#B8791E]"
+                            />
+                            <span className="font-mono font-bold shrink-0">[{a.codigo}]</span>
+                            <span className="truncate">{a.nombre}</span>
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Panel Footer Actions */}
@@ -737,6 +830,41 @@ export default function UsuariosPage() {
                     })}
                   </div>
                 </div>
+
+                {/* Selección de Áreas si tiene R5 seleccionado */}
+                {newUserRoles.R5 && (
+                  <div className="space-y-2 pt-2 border-t border-dashed border-outline-variant">
+                    <label className="text-xs font-semibold text-[#B8791E] uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]">domain</span>
+                      Áreas Asignadas (Personal de Área R5) <span className="text-red-500">*</span>
+                    </label>
+                    <p className="text-xs text-on-surface-variant">
+                      Selecciona a qué áreas pertenece este nuevo usuario para recibir correspondencia.
+                    </p>
+                    <div className="grid grid-cols-1 gap-1.5 max-h-48 overflow-y-auto pr-1">
+                      {areasList.map((a) => {
+                        const checked = newUserAreaIds.includes(a.id)
+                        return (
+                          <label
+                            key={a.id}
+                            className={`flex items-center gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                              checked ? 'bg-[#FBF0DD] border-[#B8791E] text-[#B8791E] font-semibold' : 'border-outline-variant text-on-surface hover:bg-surface-container-low'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleNewUserArea(a.id)}
+                              className="w-3.5 h-3.5 rounded text-primary accent-[#B8791E]"
+                            />
+                            <span className="font-mono font-bold shrink-0">[{a.codigo}]</span>
+                            <span className="truncate">{a.nombre}</span>
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-2">
                   <button

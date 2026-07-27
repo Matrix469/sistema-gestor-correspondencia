@@ -5,6 +5,7 @@ import RequireRole from './shared/components/RequireRole'
 import Login from './modules/auth/Login'
 import RecuperarPassword from './modules/auth/RecuperarPassword'
 import RestablecerPassword from './modules/auth/RestablecerPassword'
+import ConsultaFolio from './modules/correspondencia/entrada/ConsultaFolio'
 import CatalogoPage from './modules/catalogo'
 import UsuariosPage from './modules/usuarios'
 import EntradaPage from './modules/correspondencia/entrada'
@@ -21,6 +22,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/recuperar" element={<RecuperarPassword />} />
       <Route path="/restablecer" element={<RestablecerPassword />} />
+      <Route path="/consulta/:folio" element={<ConsultaFolio />} />
 
       {/* Privadas (requieren sesión) */}
       <Route element={<ProtectedRoute />}>

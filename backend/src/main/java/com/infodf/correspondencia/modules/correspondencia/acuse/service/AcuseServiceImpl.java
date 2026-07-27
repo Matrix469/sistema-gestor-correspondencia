@@ -2,6 +2,7 @@ package com.infodf.correspondencia.modules.correspondencia.acuse.service;
 
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.request.EntregaAcuseAreaRequest;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.request.RecibirAcuseRequest;
+import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.AcusePendienteResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.AcuseStatusResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.dto.response.EntregaAcuseAreaResponse;
 import com.infodf.correspondencia.modules.correspondencia.acuse.mapper.AcuseMapper;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -89,6 +91,25 @@ public class AcuseServiceImpl implements AcuseService {
         salidaRepository.save(salida);
 
         return AcuseMapper.toResponse(entregaAcuseAreaRepository.save(entrega), salida);
+    }
+
+    /** HU13 — Acuses pendientes de entregar al área (salida en ACUSE_RECIBIDO). */
+    @Override
+    @Transactional(readOnly = true)
+    public List<AcusePendienteResponse> pendientesEntrega() {
+        return acuseRepository.findPendientesEntrega().stream()
+                .map(a -> {
+                    CorrespondenciaSalida s = a.getCorrespondenciaSalida();
+                    return AcusePendienteResponse.builder()
+                            .acuseId(a.getId())
+                            .numeroControl(s != null ? s.getNumeroControl() : null)
+                            .destinatarioNombre(s != null ? s.getDestinatarioNombre() : null)
+                            .areaRemitenteNombre(s != null && s.getAreaRemitente() != null
+                                    ? s.getAreaRemitente().getNombre() : null)
+                            .fechaRecepcionAcuse(a.getFechaRecepcionAcuse())
+                            .build();
+                })
+                .toList();
     }
 
     @Override

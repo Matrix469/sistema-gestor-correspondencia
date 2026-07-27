@@ -1,6 +1,7 @@
 package com.infodf.correspondencia.modules.correspondencia.salida.mapper;
 
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaItem;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.model.CorrespondenciaSalida;
@@ -70,6 +71,19 @@ public class SalidaMapper {
                 .viaDespacho(s.getViaDespacho())
                 .urgente(s.isUrgente())
                 .fechaRegistro(s.getFechaRegistro())
+                .build();
+    }
+
+    /** HU10 — Item ligero para la ruta sugerida. */
+    public static EnvioRutaItem toRutaItem(CorrespondenciaSalida s) {
+        if (s == null) {
+            return null;
+        }
+        return EnvioRutaItem.builder()
+                .numeroControl(s.getNumeroControl())
+                .destinatarioNombre(s.getDestinatarioNombre())
+                .domicilio(s.getDestinatarioDomicilioCompleto())
+                .urgente(s.isUrgente())
                 .build();
     }
 }

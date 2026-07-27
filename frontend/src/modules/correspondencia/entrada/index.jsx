@@ -571,6 +571,7 @@ export default function EntradaPage() {
         <SuccessModal
           folio={successData.folio}
           folioLabel="Folio asignado"
+          qrValue={`${window.location.origin}/consulta/${successData.folio}`}
           rows={[
             { label: 'Tipo', value: successData.tipoDocumento },
             { label: 'Remitente', value: successData.remitenteNombre },

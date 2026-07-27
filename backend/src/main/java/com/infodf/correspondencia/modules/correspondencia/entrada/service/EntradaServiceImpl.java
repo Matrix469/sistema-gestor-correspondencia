@@ -6,6 +6,7 @@ import com.infodf.correspondencia.modules.correspondencia.entrada.dto.request.No
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.request.RecepcionRequest;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.request.RegistroEntradaRequest;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.BandejaItemResponse;
+import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.ConsultaPublicaResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.NotificacionResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.RecepcionResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.RegistroEntradaResponse;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -80,6 +82,21 @@ public class EntradaServiceImpl implements EntradaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Correspondencia de entrada", id));
     }
 
+    /** HU08 — Consulta pública por folio (acceso ciudadano vía QR). */
+    @Override
+    @Transactional(readOnly = true)
+    public ConsultaPublicaResponse consultarPorFolio(String folio) {
+        CorrespondenciaEntrada e = entradaRepository.findByFolio(folio)
+                .orElseThrow(() -> new ResourceNotFoundException("Folio", folio));
+        return ConsultaPublicaResponse.builder()
+                .folio(e.getFolio())
+                .tipoDocumento(e.getTipoDocumento())
+                .estado(e.getEstado())
+                .areaDestinatariaNombre(e.getArea() != null ? e.getArea().getNombre() : null)
+                .fechaRecepcion(e.getFechaRecepcion())
+                .build();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<BandejaItemResponse> bandeja() {
@@ -95,8 +112,21 @@ public class EntradaServiceImpl implements EntradaService {
         if (areaIds.isEmpty()) {
             return List.of();
         }
-        return entradaRepository.findByAreaDestinatariaIdInAndEstadoIn(areaIds, ESTADOS_BANDEJA_R5).stream()
-                .map(EntradaMapper::toBandejaItem)
+        List<CorrespondenciaEntrada> entradas =
+                entradaRepository.findByAreaDestinatariaIdInAndEstadoIn(areaIds, ESTADOS_BANDEJA_R5);
+
+        // HU11 (SLA): fecha de notificación por correspondencia en un solo query (evita N+1).
+        Set<Long> entradaIds = entradas.stream().map(CorrespondenciaEntrada::getId).collect(Collectors.toSet());
+        Map<Long, LocalDateTime> notificadaPorEntrada = entradaIds.isEmpty()
+                ? Map.of()
+                : notificacionRepository.findByCorrespondenciaIdIn(entradaIds).stream()
+                .collect(Collectors.toMap(
+                        n -> n.getCorrespondencia().getId(),
+                        NotificacionEntrada::getEnviadoAt,
+                        (a, b) -> a.isAfter(b) ? a : b));
+
+        return entradas.stream()
+                .map(e -> EntradaMapper.toBandejaItem(e, notificadaPorEntrada.get(e.getId())))
                 .toList();
     }
 

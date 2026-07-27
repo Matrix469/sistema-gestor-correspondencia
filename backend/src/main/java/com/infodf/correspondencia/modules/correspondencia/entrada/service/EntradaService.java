@@ -6,6 +6,7 @@ import com.infodf.correspondencia.modules.correspondencia.entrada.dto.request.Re
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.BandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.NotificacionResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.RecepcionResponse;
+import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.ConsultaPublicaResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.RegistroEntradaResponse;
 import com.infodf.correspondencia.modules.correspondencia.entrada.dto.response.ResumenEntradaResponse;
 
@@ -34,4 +35,7 @@ public interface EntradaService {
 
     /** HU06 — Resumen de entrada por estado, filtrado por las áreas del R5 (dashboard). */
     ResumenEntradaResponse miResumen();
+
+    /** HU08 — Consulta pública por folio (acceso ciudadano vía QR, sin auth). */
+    ConsultaPublicaResponse consultarPorFolio(String folio);
 }

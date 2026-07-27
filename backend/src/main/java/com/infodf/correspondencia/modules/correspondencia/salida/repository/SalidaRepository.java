@@ -17,4 +17,7 @@ public interface SalidaRepository extends JpaRepository<CorrespondenciaSalida, L
     /** HU06 — Conteo de salidas agrupado por estado, filtrado por áreas remitentes (bandeja R5). */
     @Query("select s.estado, count(s) from CorrespondenciaSalida s where s.areaRemitente.id in :areaIds group by s.estado")
     List<Object[]> contarPorEstadoByAreaRemitenteIds(@Param("areaIds") Collection<Integer> areaIds);
+
+    /** HU10 — Salidas en un estado dado (para la ruta sugerida del día). */
+    List<CorrespondenciaSalida> findByEstado(String estado);
 }

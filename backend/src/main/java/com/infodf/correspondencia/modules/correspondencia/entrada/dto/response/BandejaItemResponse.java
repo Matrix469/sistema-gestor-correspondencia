@@ -24,4 +24,8 @@ public class BandejaItemResponse {
     private boolean urgente;
     private boolean confidencial;
     private LocalDateTime fechaRecepcion;
+    /** Fecha en que se notificó al área (base del SLA). Null si no aplica. */
+    private LocalDateTime notificadaAt;
+    /** Semáforo SLA para entradas NOTIFICADA: VERDE / AMBAR / ROJO. Null si no aplica. */
+    private String sla;
 }

@@ -1,3 +1,5 @@
+import { QRCodeSVG } from 'qrcode.react'
+
 /**
  * Modal de exito generico tras registrar un documento.
  * - folio: valor destacado (numero_control / folio).
@@ -5,7 +7,7 @@
  * - rows: array de { label, value, mono? } para el detalle.
  * - onPrint: si se provee, muestra el boton "Imprimir acuse".
  */
-export default function SuccessModal({ folio, folioLabel = 'Folio asignado', rows = [], onClose, onPrint }) {
+export default function SuccessModal({ folio, folioLabel = 'Folio asignado', rows = [], qrValue, onClose, onPrint }) {
   const fila = (label, value, mono = false) => (
     <div className="flex items-center justify-between py-2" style={{ borderBottom: '1px solid var(--color-surface-container-high)' }}>
       <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--color-on-surface-variant)' }}>{label}</span>
@@ -33,6 +35,14 @@ export default function SuccessModal({ folio, folioLabel = 'Folio asignado', row
                 {folio}
               </span>
             </div>
+            {qrValue && (
+              <div className="mt-3 inline-flex flex-col items-center gap-1">
+                <div className="p-2 bg-white rounded-lg inline-block" style={{ border: '1px solid var(--color-outline-variant)' }}>
+                  <QRCodeSVG value={qrValue} size={128} />
+                </div>
+                <span className="text-[11px]" style={{ color: 'var(--color-on-surface-variant)' }}>Escanea para consultar el estado</span>
+              </div>
+            )}
           </div>
           {rows.length > 0 && (
             <div className="px-1">

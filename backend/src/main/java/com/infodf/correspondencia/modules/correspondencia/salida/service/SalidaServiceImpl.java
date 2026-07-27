@@ -6,10 +6,13 @@ import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.Asi
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroPaqueteriaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.request.RegistroSalidaRequest;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioPaqueteriaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaItem;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.EnvioRutaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RegistroSalidaResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.SalidaBandejaItemResponse;
 import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.ResumenSalidaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.RutaSugeridaResponse;
+import com.infodf.correspondencia.modules.correspondencia.salida.dto.response.ZonaRuta;
 import com.infodf.correspondencia.modules.correspondencia.salida.mapper.SalidaMapper;
 import com.infodf.correspondencia.modules.correspondencia.salida.model.CorrespondenciaSalida;
 import com.infodf.correspondencia.modules.correspondencia.salida.model.EnvioPaqueteria;
@@ -26,9 +29,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -173,6 +181,44 @@ public class SalidaServiceImpl implements SalidaService {
                 .numeroGuia(envio.getNumeroGuia())
                 .fechaEnvio(envio.getFechaEnvio())
                 .costo(envio.getCosto())
+                .build();
+    }
+
+    /** HU10 — Sugiere la ruta del día: agrupa salidas PENDIENTE por CP (del domicilio),
+     *  ordena por urgencia/cantidad y calcula un tiempo estimado heurístico (15 min/envío + 20 min/zona). */
+    @Override
+    @Transactional(readOnly = true)
+    public RutaSugeridaResponse sugerirRuta() {
+        List<CorrespondenciaSalida> pendientes = salidaRepository.findByEstado("PENDIENTE");
+        Pattern cp = Pattern.compile("\\b(\\d{5})\\b");
+        Map<String, List<CorrespondenciaSalida>> porZona = new LinkedHashMap<>();
+        for (CorrespondenciaSalida s : pendientes) {
+            String zona = "Sin CP";
+            if (s.getDestinatarioDomicilioCompleto() != null) {
+                Matcher m = cp.matcher(s.getDestinatarioDomicilioCompleto());
+                if (m.find()) {
+                    zona = "CP " + m.group(1);
+                }
+            }
+            porZona.computeIfAbsent(zona, k -> new ArrayList<>()).add(s);
+        }
+        List<ZonaRuta> zonas = porZona.entrySet().stream()
+                .map(e -> ZonaRuta.builder()
+                        .zona(e.getKey())
+                        .envios(e.getValue().stream().map(SalidaMapper::toRutaItem).toList())
+                        .cantidad(e.getValue().size())
+                        .tiempoEstimadoMin(e.getValue().size() * 15 + 20)
+                        .build())
+                .sorted(Comparator
+                        .comparingInt((ZonaRuta z) -> z.getEnvios().stream().anyMatch(EnvioRutaItem::isUrgente) ? 0 : 1)
+                        .thenComparingInt(ZonaRuta::getCantidad).reversed())
+                .toList();
+        int tiempoTotal = zonas.stream().mapToInt(ZonaRuta::getTiempoEstimadoMin).sum();
+        return RutaSugeridaResponse.builder()
+                .zonas(zonas)
+                .totalEnvios(pendientes.size())
+                .totalZonas(zonas.size())
+                .tiempoTotalMin(tiempoTotal)
                 .build();
     }
 

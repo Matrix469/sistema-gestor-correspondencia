@@ -32,6 +32,7 @@ public class SecurityConfig {
             "/api/auth/logout",
             "/api/auth/recuperar-password",
             "/api/auth/restablecer-password",
+            "/api/publico/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html"

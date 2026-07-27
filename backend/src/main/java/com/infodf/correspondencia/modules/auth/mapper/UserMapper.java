@@ -3,6 +3,8 @@ package com.infodf.correspondencia.modules.auth.mapper;
 import com.infodf.correspondencia.modules.auth.dto.response.RolResponse;
 import com.infodf.correspondencia.modules.auth.dto.response.UserResponse;
 import com.infodf.correspondencia.modules.auth.model.User;
+import com.infodf.correspondencia.modules.catalogo.dto.response.AreaResponse;
+import com.infodf.correspondencia.modules.catalogo.mapper.AreaMapper;
 
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +27,13 @@ public class UserMapper {
                                 .build())
                         .toList();
 
+        List<AreaResponse> areas = user.getUserAreas() == null
+                ? Collections.emptyList()
+                : user.getUserAreas().stream()
+                        .filter(ua -> ua.getArea() != null)
+                        .map(ua -> AreaMapper.toResponse(ua.getArea()))
+                        .toList();
+
         return UserResponse.builder()
                 .id(user.getId())
                 .username(user.getUsername())
@@ -34,6 +43,7 @@ public class UserMapper {
                 .nombreCompleto(user.getNombreCompleto())
                 .status(user.getStatus() == null ? null : user.getStatus().name())
                 .roles(roles)
+                .areas(areas)
                 .build();
     }
 }

@@ -20,6 +20,24 @@ function indicadoresEntrada(item) {
   return out
 }
 
+// HU11 — Semáforo SLA (días desde la notificación): VERDE ≤4d · AMBAR 5-6d · ROJO ≥7d.
+const SLA_CFG = {
+  VERDE: { label: 'A tiempo', color: '#15803d', bg: 'rgba(22,163,74,0.14)', icon: 'schedule' },
+  AMBAR: { label: 'Por vencer', color: '#a16207', bg: 'rgba(202,138,4,0.16)', icon: 'warning' },
+  ROJO: { label: 'Vencido', color: '#dc2626', bg: 'rgba(220,38,38,0.12)', icon: 'priority_high' },
+}
+function slaBadge(sla) {
+  const cfg = SLA_CFG[sla]
+  if (!cfg) return null
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
+      style={{ backgroundColor: cfg.bg, color: cfg.color, fontSize: '10px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+      <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>{cfg.icon}</span>
+      {cfg.label}
+    </span>
+  )
+}
+
 /** HU11 — Mi Bandeja (R5): correspondencia notificada a las áreas del usuario + recepción. */
 export default function MiBandejaPage() {
   const [items, setItems] = useState([])
@@ -65,6 +83,7 @@ export default function MiBandejaPage() {
 
   const pendientes = items.filter(i => i.estado === 'NOTIFICADA').length
   const recibidos = items.filter(i => i.estado === 'RECOGIDA').length
+  const vencidos = items.filter(i => i.sla === 'ROJO').length
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,7 +112,7 @@ export default function MiBandejaPage() {
               Bandeja de Recepción
             </h3>
             <p className="text-xs mt-0.5" style={{ color: 'var(--color-on-surface-variant)' }}>
-              {pendientes} pendiente{pendientes === 1 ? '' : 's'} · {recibidos} recibido{recibidos === 1 ? '' : 's'}
+              {pendientes} pendiente{pendientes === 1 ? '' : 's'} · {recibidos} recibido{recibidos === 1 ? '' : 's'}{vencidos > 0 ? ` · ${vencidos} vencido${vencidos === 1 ? '' : 's'}` : ''}
             </p>
           </div>
           <button onClick={fetchData}
@@ -154,7 +173,10 @@ export default function MiBandejaPage() {
                         </span>
                       </td>
                       <td className="px-5 py-3.5">
-                        <StatusBadge estado={item.estado} estadosMap={ESTADOS} indicadores={indicadoresEntrada(item)} />
+                        <div className="flex flex-col gap-1">
+                          <StatusBadge estado={item.estado} estadosMap={ESTADOS} indicadores={indicadoresEntrada(item)} />
+                          {item.estado === 'NOTIFICADA' && slaBadge(item.sla)}
+                        </div>
                       </td>
                       <td className="px-5 py-3.5 text-xs" style={{ color: 'var(--color-on-surface-variant)', fontFamily: '"IBM Plex Mono", monospace' }}>
                         {item.fechaRecepcion ? new Date(item.fechaRecepcion).toLocaleDateString('es-MX') : '—'}
@@ -184,7 +206,10 @@ export default function MiBandejaPage() {
                     <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '13px', fontWeight: 700, color: 'var(--color-primary)' }}>
                       {item.folio}
                     </span>
-                    <StatusBadge estado={item.estado} estadosMap={ESTADOS} indicadores={indicadoresEntrada(item)} />
+                    <div className="flex flex-col items-end gap-1">
+                      <StatusBadge estado={item.estado} estadosMap={ESTADOS} indicadores={indicadoresEntrada(item)} />
+                      {item.estado === 'NOTIFICADA' && slaBadge(item.sla)}
+                    </div>
                   </div>
                   <p className="text-sm font-semibold" style={{ color: 'var(--color-on-surface)' }}>{item.remitenteNombre}</p>
                   <p className="text-xs mt-2 line-clamp-2" style={{ color: 'var(--color-on-surface)' }}>{item.asunto}</p>
